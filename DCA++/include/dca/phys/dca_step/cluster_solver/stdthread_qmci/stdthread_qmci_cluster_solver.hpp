@@ -83,6 +83,16 @@ public:
 
   void setSampleConfiguration(const io::Buffer& buff);
 
+  // State that main_dca keeps in memory from one DCA iteration to the next: one random-number
+  // generator and one final walker configuration per walker. Exposed so that a separate
+  // process (the external single-shot solver) can save and restore it between iterations.
+  std::vector<Rng>& randomNumberGenerators() {
+    return rng_vector_;
+  }
+  std::vector<io::Buffer>& walkerConfigurations() {
+    return config_dump_;
+  }
+
   struct MFuncAndSign {
     const MFunction& m_r_w;
     const SignType sign;

@@ -131,17 +131,17 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorReal) {
   EXPECT_NEAR(0., err_trivial(0), epsilon_);
   EXPECT_NEAR(0., err_trivial(1), epsilon_);
 
-  // Non-trivial case
+  // Non-trivial case.
+  // The rank observations are x_i = i. jackknifeError expects each rank to hold its genuine
+  // leave-one-out estimate f_i = (sum_j x_j - x_i) / (n - 1), not the raw observation x_i.
   const double d = 42.1;
-  f(0) = rank_;
+  const double obs_sum = double(size_) * double(size_ - 1) / 2.;
+  f(0) = (obs_sum - rank_) / double(size_ - 1);
   f(1) = d;
 
   const FunctionType f_copy(f);
 
   FunctionType err_expected;
-  // Where the 21 comes from I don't know.
-  // original code
-  // err_expected(0) = std::sqrt(double(size_ - 1) / double(size_) * 2 * 21);
   err_expected(1) = 0.;
 
   std::vector<double> rank_obs;
@@ -213,10 +213,14 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorComplex) {
   EXPECT_NEAR(0., err_trivial(1).imag(), epsilon_);
 
   // Non-trivial case
+  // Each rank holds its genuine leave-one-out estimate of the observations x_i = i (real part)
+  // and x_i + r (imaginary part).
   const double d = 42.1;
   const double r = 1.4;
-  f(0) = std::complex<double>(rank_, rank_ + r);
-  f(1) = std::complex<double>(rank_, d);
+  const double obs_sum = double(size_) * double(size_ - 1) / 2.;
+  const double loo = (obs_sum - rank_) / double(size_ - 1);
+  f(0) = std::complex<double>(loo, loo + r);
+  f(1) = std::complex<double>(loo, d);
 
   std::vector<double> rank_obs_real;
   std::vector<double> rank_obs_imag;
@@ -248,7 +252,6 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorComplex) {
     return std::sqrt(std::accumulate(jack_knifes.begin(), jack_knifes.end(), 0.0));
   };
 
-  // const double err_tmp = std::sqrt(double(size_ - 1) / double(size_) * 2 * 21);
   err_expected(0) = std::complex<double>(jacknife_err(rank_obs_real), jacknife_err(rank_obs_imag));
   err_expected(1) = std::complex<double>(jacknife_err(rank_obs_real), 0.);
 

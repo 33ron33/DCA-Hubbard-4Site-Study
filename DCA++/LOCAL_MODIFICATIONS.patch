@@ -1,0 +1,772 @@
+diff --git a/include/dca/math/random/std_random_wrapper.hpp b/include/dca/math/random/std_random_wrapper.hpp
+index de776a4..d1d8cea 100644
+--- a/include/dca/math/random/std_random_wrapper.hpp
++++ b/include/dca/math/random/std_random_wrapper.hpp
+@@ -20,6 +20,7 @@
+ #include <cstdint>  // for uint64_t
+ #include <iostream>
+ #include <random>
++#include <stdexcept>
+ #include "dca/math/random/random_utils.hpp"
+ 
+ namespace dca {
+@@ -77,6 +78,24 @@ public:
+     engine_.discard(num_discard);
+   }
+ 
++  // Exact text serialization of the generator state (standard engine and distribution
++  // stream operators). Used to continue one random-number stream across separate
++  // processes, e.g. the external single-shot solver in the modular DCA loop.
++  void writeState(std::ostream& stream) const {
++    stream << initial_seed_ << ' ' << global_id_ << '\n' << engine_ << '\n' << distro_ << '\n';
++  }
++
++  void readState(std::istream& stream) {
++    uint64_t initial_seed;
++    int global_id;
++    stream >> initial_seed >> global_id;
++    if (!stream || initial_seed != initial_seed_ || global_id != global_id_)
++      throw std::runtime_error("Random-number state was written for a different seed or generator id.");
++    stream >> engine_ >> distro_;
++    if (!stream)
++      throw std::runtime_error("Could not read the random-number generator state.");
++  }
++
+ private:
+   static int counter_;
+ 
+diff --git a/include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp b/include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp
+index a0202fb..8effe54 100644
+--- a/include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp
++++ b/include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp
+@@ -347,7 +347,7 @@ void MPICollectiveSum::leaveOneOutSum(func::function<Scalar, Domain, DIST>& f, c
+   }
+   else {
+     delayedSum(f);
+-    remove_local_value_.back() = false;
++    remove_local_value_.back() = true;
+   }
+ }
+ 
+@@ -378,7 +378,8 @@ func::function<Scalar, Domain, DIST> MPICollectiveSum::jackknifeError(
+ 
+   sum(err);
+ 
+-  const double scale = double(1) / (double(n - 1) * double(n));
++  // f_i are leave-one-out estimates: Var_jack = (n-1)/n * sum_i (f_i - f_avg)^2.
++  const double scale = double(n - 1) / double(n);
+   for (int k = 0; k < err.size(); ++k)
+     err(k) = std::sqrt(scale * err(k));
+ 
+@@ -409,7 +410,8 @@ func::function<std::complex<Scalar>, Domain, DIST> MPICollectiveSum::jackknifeEr
+ 
+   sum(err);
+ 
+-  const double scale = 1.0 / (double(n - 1) * double(n));
++  // f_i are leave-one-out estimates: Var_jack = (n-1)/n * sum_i (f_i - f_avg)^2.
++  const double scale = double(n - 1) / double(n);
+   for (int k = 0; k < err.size(); ++k) {
+     err(k).real(std::sqrt(scale * err(k).real()));
+     err(k).imag(std::sqrt(scale * err(k).imag()));
+diff --git a/include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp b/include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp
+index b6edbe8..4f1f05c 100644
+--- a/include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp
++++ b/include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp
+@@ -34,6 +34,7 @@
+ #include "dca/parallel/util/get_workload.hpp"
+ #include "dca/phys/dca_step/cluster_solver/ctaux/ctaux_accumulator.hpp"
+ #include "dca/phys/dca_step/cluster_solver/ctaux/ctaux_walker.hpp"
++#include "dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp"
+ #include "dca/phys/dca_step/cluster_solver/shared_tools/interpolation/g0_interpolation.hpp"
+ #include "dca/phys/dca_step/cluster_solver/shared_tools/accumulation/time_correlator.hpp"
+ #include "dca/phys/dca_step/symmetrization/symmetrize.hpp"
+@@ -518,6 +519,13 @@ void CtauxClusterSolver<device_t, Parameters, Data, DIST>::collect_measurements(
+     concurrency_.resolveSums();
+   }
+ 
++  // accumulated_sign_ is a leave-one-out sum in the last JACK_KNIFE iteration and normalizes only the
++  // leave-one-out measurements (M_r_w_, G4). The full-sum observables below and the printed average
++  // sign are normalized by the full sum over all ranks.
++  const FPScalar local_accumulated_sign = accumulator_.get_accumulated_phase();
++  const FPScalar full_accumulated_sign = ctaux::fullAccumulatedSign(
++      concurrency_, accumulated_sign_, local_accumulated_sign, compute_jack_knife_);
++
+   M_r_w_ /= static_cast<typename decltype(M_r_w_)::this_scalar_type>(accumulated_sign_);
+   M_r_w_squared_ /=
+       static_cast<typename decltype(M_r_w_squared_)::this_scalar_type>(accumulated_sign_);
+@@ -531,19 +539,19 @@ void CtauxClusterSolver<device_t, Parameters, Data, DIST>::collect_measurements(
+   if (accumulator_.perform_equal_time_accumulation()) {
+     accumulator_.get_G_r_t() /=
+         static_cast<typename std::remove_reference_t<decltype(accumulator_.get_G_r_t())>::this_scalar_type>(
+-            accumulated_sign_);
++            full_accumulated_sign);
+     static_assert(std::is_same_v<decltype(data_.G_r_t),
+                                  std::remove_reference_t<decltype(accumulator_.get_G_r_t())>>);
+     data_.G_r_t = accumulator_.get_G_r_t();
+     auto stddev_normalization =
+-        accumulated_sign_ *
++        full_accumulated_sign *
+         static_cast<typename std::decay_t<decltype(accumulator_.get_G_r_t_stddev())>::this_scalar_type>(
+             std::sqrt(static_cast<Real>(parameters_.get_measurements()[dca_iteration_])));
+     accumulator_.get_G_r_t_stddev() /= stddev_normalization;
+ 
+-    accumulator_.get_charge_cluster_moment() /= accumulated_sign_;
+-    accumulator_.get_magnetic_cluster_moment() /= accumulated_sign_;
+-    accumulator_.get_dwave_pp_correlator() /= accumulated_sign_;
++    accumulator_.get_charge_cluster_moment() /= full_accumulated_sign;
++    accumulator_.get_magnetic_cluster_moment() /= full_accumulated_sign;
++    accumulator_.get_dwave_pp_correlator() /= full_accumulated_sign;
+   }
+ 
+   if (concurrency_.id() == concurrency_.first()) {
+@@ -555,10 +563,10 @@ void CtauxClusterSolver<device_t, Parameters, Data, DIST>::collect_measurements(
+ 
+     const auto measurements = static_cast<double>(parameters_.get_measurements()[dca_iteration_]);
+     if constexpr (dca::util::IsComplex_t<decltype(accumulated_sign_)>::value) {
+-      std::cout << "\n\t\t\t phase     : " << accumulated_sign_ / measurements << " \n";
++      std::cout << "\n\t\t\t phase     : " << full_accumulated_sign / measurements << " \n";
+     }
+     else {
+-      std::cout << "\n\t\t\t sign     : " << accumulated_sign_ / measurements << " \n";
++      std::cout << "\n\t\t\t sign     : " << full_accumulated_sign / measurements << " \n";
+     }
+   }
+ 
+diff --git pb/include/dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp pb/include/dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp
+new file mode 100644
+index 0000000..dc00e3b
+--- /dev/null
++++ b/include/dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp
+@@ -0,0 +1,47 @@
++// Copyright (C) 2026 UT-Battelle, LLC
++// All rights reserved.
++//
++// See LICENSE for terms of usage.
++// See CITATION.md for citation guidelines, if DCA++ is used for scientific publications.
++//
++// Full accumulated sign of the CT-AUX solver.
++//
++// In the last DCA iteration with JACK_KNIFE error computation the accumulated sign is collected as a
++// leave-one-out sum, S - S_i, so that it matches the leave-one-out single-particle measurement M. The
++// observables that are collected with an ordinary (full) sum over the ranks, and the printed average
++// sign, must instead be normalized by the full sum S = sum_j S_j.
++
++#ifndef DCA_PHYS_DCA_STEP_CLUSTER_SOLVER_CTAUX_FULL_ACCUMULATED_SIGN_HPP
++#define DCA_PHYS_DCA_STEP_CLUSTER_SOLVER_CTAUX_FULL_ACCUMULATED_SIGN_HPP
++
++namespace dca {
++namespace phys {
++namespace solver {
++namespace ctaux {
++// dca::phys::solver::ctaux::
++
++// Returns the accumulated sign summed over all ranks.
++// In: concurrency
++//     collected_sign: the accumulated sign as collected for M, after the sums have been resolved
++//                     (leave-one-out sum if leave_one_out is true, otherwise the full sum).
++//     local_sign:     this rank's accumulated sign.
++//     leave_one_out:  whether collected_sign is a leave-one-out sum. Must be equal on all ranks: if
++//                     true, the call performs a collective reduction.
++// Without leave-one-out collection the collected sign is already the full sum and is returned
++// unchanged, without communication.
++template <class Concurrency, typename SignType>
++SignType fullAccumulatedSign(const Concurrency& concurrency, const SignType& collected_sign,
++                             SignType local_sign, const bool leave_one_out) {
++  if (!leave_one_out)
++    return collected_sign;
++
++  concurrency.sum(local_sign);
++  return local_sign;
++}
++
++}  // namespace ctaux
++}  // namespace solver
++}  // namespace phys
++}  // namespace dca
++
++#endif  // DCA_PHYS_DCA_STEP_CLUSTER_SOLVER_CTAUX_FULL_ACCUMULATED_SIGN_HPP
+diff --git a/include/dca/phys/dca_step/cluster_solver/stdthread_qmci/stdthread_qmci_cluster_solver.hpp b/include/dca/phys/dca_step/cluster_solver/stdthread_qmci/stdthread_qmci_cluster_solver.hpp
+index 75fee3a..011fe78 100644
+--- a/include/dca/phys/dca_step/cluster_solver/stdthread_qmci/stdthread_qmci_cluster_solver.hpp
++++ b/include/dca/phys/dca_step/cluster_solver/stdthread_qmci/stdthread_qmci_cluster_solver.hpp
+@@ -83,6 +83,16 @@ public:
+ 
+   void setSampleConfiguration(const io::Buffer& buff);
+ 
++  // State that main_dca keeps in memory from one DCA iteration to the next: one random-number
++  // generator and one final walker configuration per walker. Exposed so that a separate
++  // process (the external single-shot solver) can save and restore it between iterations.
++  std::vector<Rng>& randomNumberGenerators() {
++    return rng_vector_;
++  }
++  std::vector<io::Buffer>& walkerConfigurations() {
++    return config_dump_;
++  }
++
+   struct MFuncAndSign {
+     const MFunction& m_r_w;
+     const SignType sign;
+diff --git a/test/unit/parallel/mpi_concurrency/CMakeLists.txt b/test/unit/parallel/mpi_concurrency/CMakeLists.txt
+index 9d4cdf1..5381e36 100644
+--- a/test/unit/parallel/mpi_concurrency/CMakeLists.txt
++++ b/test/unit/parallel/mpi_concurrency/CMakeLists.txt
+@@ -16,6 +16,12 @@ dca_add_gtest(mpi_collective_min_test
+ dca_add_gtest(mpi_collective_sum_test
+   MPI MPI_NUMPROC 6
+   LIBS ${MPI_TEST_LIBS} function)
++dca_add_gtest(mpi_jackknife_test
++  MPI MPI_NUMPROC 4
++  LIBS ${MPI_TEST_LIBS} function)
++dca_add_gtest(mpi_accumulated_sign_test
++  MPI MPI_NUMPROC 4
++  LIBS ${MPI_TEST_LIBS} function)
+ dca_add_gtest(mpi_packing_test
+   MPI MPI_NUMPROC 1
+   LIBS ${MPI_TEST_LIBS} function)
+diff --git pb/test/unit/parallel/mpi_concurrency/mpi_accumulated_sign_test.cpp pb/test/unit/parallel/mpi_concurrency/mpi_accumulated_sign_test.cpp
+new file mode 100644
+index 0000000..b78bed6
+--- /dev/null
++++ b/test/unit/parallel/mpi_concurrency/mpi_accumulated_sign_test.cpp
+@@ -0,0 +1,215 @@
++// Copyright (C) 2026 UT-Battelle, LLC
++// All rights reserved.
++//
++// See LICENSE for terms of usage.
++// See CITATION.md for citation guidelines, if DCA++ is used for scientific publications.
++//
++// Tests the accumulated-sign handling of the CT-AUX solver's collect_measurements(): the sign is
++// collected as a leave-one-out sum for the jackknife (normalizes M), while the full-sum observables and
++// the printed sign use dca::phys::solver::ctaux::fullAccumulatedSign (the production helper).
++//
++// The collection sequence below is the one in CtauxClusterSolver::collect_measurements():
++//   delayedSum(total_time); delayedSum(Gflop);   [ordinary sums, always scheduled first]
++//   sign = local; leaveOneOutSum(sign, true) [jackknife] or delayedSum(sign);
++//   M = local;    leaveOneOutSum(M, true)    [jackknife] or delayedSum(M);
++//   delayedSum(full-sum observables); resolveSums();
++//   full = fullAccumulatedSign(concurrency, sign, local, jackknife);
++//   M /= sign; observables /= full; printed sign = full / total measurements.
++//
++// Valid for any number of MPI processes (registered with 4; also run with 1 and 3).
++
++#include "dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp"
++
++#include <complex>
++#include <vector>
++
++#include "gtest/gtest.h"
++
++#include "dca/parallel/mpi_concurrency/mpi_collective_sum.hpp"
++#include "dca/testing/minimalist_printer.hpp"
++
++using dca::phys::solver::ctaux::fullAccumulatedSign;
++
++class MPIAccumulatedSignTest : public ::testing::Test {
++protected:
++  using Domain = dca::func::dmn_0<dca::func::dmn<2, int>>;
++  using RealF = dca::func::function<double, Domain>;
++
++  MPIAccumulatedSignTest() {
++    n_ = sum_interface_.get_size();
++    rank_ = sum_interface_.get_id();
++  }
++
++  // Unequal accumulated signs (sum of measurement signs) and observations per rank.
++  static double sign(int i) {
++    return 5. - 2. * (i % 4);  // 5, 3, 1, -1, 5, ...: all leave-one-out sums nonzero
++  }
++  static double obs(int i) {
++    return 8. + 2. * i;  // 8, 10, 12, 14, ...
++  }
++  double total(double (*f)(int)) const {
++    double s = 0;
++    for (int i = 0; i < n_; ++i)
++      s += f(i);
++    return s;
++  }
++  double totalWeighted() const {
++    double s = 0;
++    for (int i = 0; i < n_; ++i)
++      s += sign(i) * obs(i);
++    return s;
++  }
++
++  // As in collect_measurements(), an ordinary delayed sum (total_time_) is scheduled before the sign.
++  // On a single rank leaveOneOutSum schedules nothing, and resolveSums() throws on an empty batch.
++  void scheduleOrdinarySums() {
++    time_ = 1.;
++    sum_interface_.delayedSum(time_);
++  }
++
++  int n_;
++  int rank_;
++  double time_ = 0;
++  dca::parallel::MPICollectiveSum sum_interface_;
++};
++
++TEST_F(MPIAccumulatedSignTest, SimultaneousFullAndLeaveOneOutSign) {
++  const double local = sign(rank_);
++  double collected = local;
++  scheduleOrdinarySums();
++  sum_interface_.leaveOneOutSum(collected, true);
++  sum_interface_.resolveSums();
++  const double full = fullAccumulatedSign(sum_interface_, collected, local, true);
++
++  const double S = total(sign);
++  EXPECT_DOUBLE_EQ(S, full);
++  // leaveOneOutSum is a no-op on a single rank.
++  EXPECT_DOUBLE_EQ(n_ > 1 ? S - local : local, collected);
++}
++
++TEST_F(MPIAccumulatedSignTest, FullSumObservablesUseFullSign) {
++  // Sign-weighted full-sum observable, e.g. charge cluster moment: A_i = S_i * x_i.
++  const double local = sign(rank_);
++  double collected = local;
++  RealF A;
++  A(0) = sign(rank_) * obs(rank_);
++  A(1) = sign(rank_);  // sign-weighted constant 1
++
++  scheduleOrdinarySums();
++  sum_interface_.leaveOneOutSum(collected, true);
++  sum_interface_.delayedSum(A);
++  sum_interface_.resolveSums();
++  const double full = fullAccumulatedSign(sum_interface_, collected, local, true);
++  A /= full;
++
++  EXPECT_DOUBLE_EQ(totalWeighted() / total(sign), A(0));
++  EXPECT_DOUBLE_EQ(1., A(1));
++  if (n_ > 1)  // the defect being fixed: dividing by the leave-one-out sign
++    EXPECT_NE(totalWeighted() / (total(sign) - local), A(0));
++}
++
++TEST_F(MPIAccumulatedSignTest, LeaveOneOutMeasurementKeepsLeaveOneOutSign) {
++  const double local = sign(rank_);
++  double collected = local;
++  RealF M;
++  M(0) = sign(rank_) * obs(rank_);
++  M(1) = sign(rank_);
++
++  scheduleOrdinarySums();
++  sum_interface_.leaveOneOutSum(collected, true);
++  sum_interface_.leaveOneOutSum(M, true);
++  sum_interface_.resolveSums();
++  const double full = fullAccumulatedSign(sum_interface_, collected, local, true);
++  M /= collected;
++
++  const double S = total(sign), A = totalWeighted();
++  if (n_ > 1) {
++    EXPECT_DOUBLE_EQ((A - sign(rank_) * obs(rank_)) / (S - local), M(0));
++  }
++  else {
++    EXPECT_DOUBLE_EQ(obs(0), M(0));
++  }
++  EXPECT_DOUBLE_EQ(1., M(1));
++  EXPECT_DOUBLE_EQ(S, full);
++}
++
++TEST_F(MPIAccumulatedSignTest, EqualSignsPrintedSign) {
++  // Sign 1, equal workloads (25,000 measurements per rank).
++  const int meas_per_rank = 25000;
++  const double local = meas_per_rank;
++  double collected = local;
++  RealF A;
++  A(0) = local * 0.1325;  // constant observable
++  scheduleOrdinarySums();
++  sum_interface_.leaveOneOutSum(collected, true);
++  sum_interface_.delayedSum(A);
++  sum_interface_.resolveSums();
++  const double full = fullAccumulatedSign(sum_interface_, collected, local, true);
++  A /= full;
++
++  const double total_meas = double(meas_per_rank) * n_;
++  EXPECT_DOUBLE_EQ(1., full / total_meas);  // corrected printed sign
++  EXPECT_DOUBLE_EQ(0.1325, A(0));
++  if (n_ > 1)
++    EXPECT_DOUBLE_EQ(double(n_ - 1) / n_, collected / total_meas);  // old printed sign (0.75 at n = 4)
++}
++
++TEST_F(MPIAccumulatedSignTest, NonJackknifeUnchanged) {
++  // Ordinary collection: the collected sign is the full sum and is returned unchanged.
++  const double local = sign(rank_);
++  double collected = local;
++  RealF A, M;
++  A(0) = M(0) = sign(rank_) * obs(rank_);
++  scheduleOrdinarySums();
++  sum_interface_.delayedSum(collected);
++  sum_interface_.delayedSum(M);
++  sum_interface_.delayedSum(A);
++  sum_interface_.resolveSums();
++  const double full = fullAccumulatedSign(sum_interface_, collected, local, false);
++
++  EXPECT_EQ(collected, full);  // bitwise: same object value, no new reduction
++  EXPECT_DOUBLE_EQ(total(sign), full);
++  M /= collected;
++  A /= full;
++  EXPECT_EQ(M(0), A(0));
++  EXPECT_DOUBLE_EQ(totalWeighted() / total(sign), A(0));
++}
++
++TEST_F(MPIAccumulatedSignTest, ComplexPhase) {
++  // Complex phase (complex_g0 builds): the same logic with std::complex<double>.
++  using C = std::complex<double>;
++  const C local(sign(rank_), 0.5 * rank_);
++  C collected = local;
++  scheduleOrdinarySums();
++  sum_interface_.leaveOneOutSum(collected, true);
++  sum_interface_.resolveSums();
++  const C full = fullAccumulatedSign(sum_interface_, collected, local, true);
++
++  C S = 0;
++  for (int i = 0; i < n_; ++i)
++    S += C(sign(i), 0.5 * i);
++  EXPECT_DOUBLE_EQ(S.real(), full.real());
++  EXPECT_DOUBLE_EQ(S.imag(), full.imag());
++}
++
++int main(int argc, char** argv) {
++  int result = 0;
++
++  MPI_Init(&argc, &argv);
++  int rank;
++  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++
++  ::testing::InitGoogleTest(&argc, argv);
++
++  ::testing::TestEventListeners& listeners = ::testing::UnitTest::GetInstance()->listeners();
++  if (rank != 0) {
++    delete listeners.Release(listeners.default_result_printer());
++    listeners.Append(new dca::testing::MinimalistPrinter);
++  }
++
++  result = RUN_ALL_TESTS();
++
++  MPI_Finalize();
++
++  return result;
++}
+diff --git a/test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp b/test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp
+index 8f4e769..ad16d9f 100644
+--- a/test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp
++++ b/test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp
+@@ -131,17 +131,17 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorReal) {
+   EXPECT_NEAR(0., err_trivial(0), epsilon_);
+   EXPECT_NEAR(0., err_trivial(1), epsilon_);
+ 
+-  // Non-trivial case
++  // Non-trivial case.
++  // The rank observations are x_i = i. jackknifeError expects each rank to hold its genuine
++  // leave-one-out estimate f_i = (sum_j x_j - x_i) / (n - 1), not the raw observation x_i.
+   const double d = 42.1;
+-  f(0) = rank_;
++  const double obs_sum = double(size_) * double(size_ - 1) / 2.;
++  f(0) = (obs_sum - rank_) / double(size_ - 1);
+   f(1) = d;
+ 
+   const FunctionType f_copy(f);
+ 
+   FunctionType err_expected;
+-  // Where the 21 comes from I don't know.
+-  // original code
+-  // err_expected(0) = std::sqrt(double(size_ - 1) / double(size_) * 2 * 21);
+   err_expected(1) = 0.;
+ 
+   std::vector<double> rank_obs;
+@@ -213,10 +213,14 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorComplex) {
+   EXPECT_NEAR(0., err_trivial(1).imag(), epsilon_);
+ 
+   // Non-trivial case
++  // Each rank holds its genuine leave-one-out estimate of the observations x_i = i (real part)
++  // and x_i + r (imaginary part).
+   const double d = 42.1;
+   const double r = 1.4;
+-  f(0) = std::complex<double>(rank_, rank_ + r);
+-  f(1) = std::complex<double>(rank_, d);
++  const double obs_sum = double(size_) * double(size_ - 1) / 2.;
++  const double loo = (obs_sum - rank_) / double(size_ - 1);
++  f(0) = std::complex<double>(loo, loo + r);
++  f(1) = std::complex<double>(loo, d);
+ 
+   std::vector<double> rank_obs_real;
+   std::vector<double> rank_obs_imag;
+@@ -248,7 +252,6 @@ TEST_F(MPICollectiveSumTest, JackknifeErrorComplex) {
+     return std::sqrt(std::accumulate(jack_knifes.begin(), jack_knifes.end(), 0.0));
+   };
+ 
+-  // const double err_tmp = std::sqrt(double(size_ - 1) / double(size_) * 2 * 21);
+   err_expected(0) = std::complex<double>(jacknife_err(rank_obs_real), jacknife_err(rank_obs_imag));
+   err_expected(1) = std::complex<double>(jacknife_err(rank_obs_real), 0.);
+ 
+diff --git pb/test/unit/parallel/mpi_concurrency/mpi_jackknife_test.cpp pb/test/unit/parallel/mpi_concurrency/mpi_jackknife_test.cpp
+new file mode 100644
+index 0000000..4c25505
+--- /dev/null
++++ b/test/unit/parallel/mpi_concurrency/mpi_jackknife_test.cpp
+@@ -0,0 +1,268 @@
++// Copyright (C) 2026 UT-Battelle, LLC
++// All rights reserved.
++//
++// See LICENSE for terms of usage.
++// See CITATION.md for citation guidelines, if DCA++ is used for scientific publications.
++//
++// Deterministic tests of the MPI leave-one-out sums and of the jackknife error, using the
++// leave-one-out pattern of the CT-AUX solver (numerator function and accumulated sign collected in
++// one delayed batch, then divided).
++//
++// This test only passes for 4 MPI processes.
++//
++// Rank observations x_i = 8, 10, 12, 14. Full mean 11. Leave-one-out means 12, 34/3, 32/3, 10.
++// Jackknife standard error sqrt((n-1)/n * sum_i (xbar_(i) - xbar)^2) = sqrt(5/3).
++
++#include "dca/parallel/mpi_concurrency/mpi_collective_sum.hpp"
++
++#include <array>
++#include <cmath>
++#include <complex>
++#include <numeric>
++
++#include "gtest/gtest.h"
++
++#include "dca/testing/minimalist_printer.hpp"
++
++namespace {
++constexpr int n_ranks = 4;
++constexpr std::array<double, n_ranks> x{8., 10., 12., 14.};
++constexpr std::array<double, n_ranks> loo_mean{12., 34. / 3., 32. / 3., 10.};
++constexpr double x_sum = 44.;
++constexpr double x_mean = 11.;
++const double jackknife_se = std::sqrt(5. / 3.);  // = 1.2909944487358056
++}  // namespace
++
++class MPIJackknifeTest : public ::testing::Test {
++protected:
++  using Domain = dca::func::dmn_0<dca::func::dmn<2, int>>;
++  using RealF = dca::func::function<double, Domain>;
++  using CmplxF = dca::func::function<std::complex<double>, Domain>;
++
++  MPIJackknifeTest() {
++    size_ = sum_interface_.get_size();
++    rank_ = sum_interface_.get_id();
++  }
++
++  void SetUp() override {
++    ASSERT_EQ(n_ranks, size_) << "This test requires exactly 4 MPI processes.";
++  }
++
++  int size_;
++  int rank_;
++  dca::parallel::MPICollectiveSum sum_interface_;
++};
++
++TEST_F(MPIJackknifeTest, ReferenceValues) {
++  // Pins the numbers quoted above independently of MPI.
++  for (int i = 0; i < n_ranks; ++i)
++    EXPECT_DOUBLE_EQ(loo_mean[i], (x_sum - x[i]) / (n_ranks - 1));
++  double ss = 0.;
++  for (int i = 0; i < n_ranks; ++i)
++    ss += (loo_mean[i] - x_mean) * (loo_mean[i] - x_mean);
++  EXPECT_DOUBLE_EQ(jackknife_se, std::sqrt(double(n_ranks - 1) / n_ranks * ss));
++  EXPECT_NEAR(1.290994449, jackknife_se, 1e-9);
++}
++
++TEST_F(MPIJackknifeTest, LeaveOneOutSumScalarImmediateAndDelayed) {
++  double immediate = x[rank_];
++  sum_interface_.leaveOneOutSum(immediate);
++
++  double delayed = x[rank_];
++  sum_interface_.leaveOneOutSum(delayed, true);
++  sum_interface_.resolveSums();
++
++  double avg = x[rank_];
++  sum_interface_.leaveOneOutAvg(avg);
++
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], immediate);
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], delayed);
++  EXPECT_DOUBLE_EQ(loo_mean[rank_], avg);
++}
++
++TEST_F(MPIJackknifeTest, LeaveOneOutSumRealFunctionImmediateAndDelayed) {
++  RealF immediate, delayed;
++  immediate(0) = delayed(0) = x[rank_];
++  immediate(1) = delayed(1) = 1.;
++
++  sum_interface_.leaveOneOutSum(immediate);
++  sum_interface_.leaveOneOutSum(delayed, true);  // Regression: the delayed path summed everything.
++  sum_interface_.resolveSums();
++
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], immediate(0));
++  EXPECT_DOUBLE_EQ(n_ranks - 1., immediate(1));
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], delayed(0));
++  EXPECT_DOUBLE_EQ(n_ranks - 1., delayed(1));
++}
++
++TEST_F(MPIJackknifeTest, LeaveOneOutSumComplexFunctionImmediateAndDelayed) {
++  CmplxF immediate, delayed;
++  immediate(0) = delayed(0) = std::complex<double>(x[rank_], -2. * x[rank_]);
++  immediate(1) = delayed(1) = std::complex<double>(1., 0.5);
++
++  sum_interface_.leaveOneOutSum(immediate);
++  sum_interface_.leaveOneOutSum(delayed, true);
++  sum_interface_.resolveSums();
++
++  for (const CmplxF* f : {&immediate, &delayed}) {
++    EXPECT_DOUBLE_EQ(x_sum - x[rank_], (*f)(0).real());
++    EXPECT_DOUBLE_EQ(-2. * (x_sum - x[rank_]), (*f)(0).imag());
++    EXPECT_DOUBLE_EQ(n_ranks - 1., (*f)(1).real());
++    EXPECT_DOUBLE_EQ(0.5 * (n_ranks - 1.), (*f)(1).imag());
++  }
++}
++
++TEST_F(MPIJackknifeTest, MixedDelayedBatchKeepsOrdinarySums) {
++  // Ordinary and leave-one-out reductions resolved together: only the leave-one-out entries
++  // drop the local value.
++  RealF full_f, loo_f;
++  full_f(0) = loo_f(0) = x[rank_];
++  full_f(1) = loo_f(1) = rank_;
++  double full_s = x[rank_], loo_s = x[rank_];
++  CmplxF full_c, loo_c;
++  full_c(0) = loo_c(0) = std::complex<double>(x[rank_], 1.);
++  full_c(1) = loo_c(1) = std::complex<double>(0., x[rank_]);
++
++  sum_interface_.delayedSum(full_f);
++  sum_interface_.leaveOneOutSum(loo_f, true);
++  sum_interface_.delayedSum(full_s);
++  sum_interface_.leaveOneOutSum(loo_s, true);
++  sum_interface_.delayedSum(full_c);
++  sum_interface_.leaveOneOutSum(loo_c, true);
++  sum_interface_.resolveSums();
++
++  const double rank_sum = n_ranks * (n_ranks - 1) / 2.;
++  EXPECT_DOUBLE_EQ(x_sum, full_f(0));
++  EXPECT_DOUBLE_EQ(rank_sum, full_f(1));
++  EXPECT_DOUBLE_EQ(x_sum, full_s);
++  EXPECT_DOUBLE_EQ(x_sum, full_c(0).real());
++  EXPECT_DOUBLE_EQ(n_ranks, full_c(0).imag());
++  EXPECT_DOUBLE_EQ(x_sum, full_c(1).imag());
++
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], loo_f(0));
++  EXPECT_DOUBLE_EQ(rank_sum - rank_, loo_f(1));
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], loo_s);
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], loo_c(0).real());
++  EXPECT_DOUBLE_EQ(n_ranks - 1., loo_c(0).imag());
++  EXPECT_DOUBLE_EQ(x_sum - x[rank_], loo_c(1).imag());
++}
++
++TEST_F(MPIJackknifeTest, JackknifeErrorOfLeaveOneOutEstimatesReal) {
++  RealF f;
++  f(0) = loo_mean[rank_];
++  f(1) = 3.;  // identical on all ranks -> zero error
++
++  const RealF f_copy(f);
++  const auto err_keep = sum_interface_.jackknifeError(f, false);
++  EXPECT_DOUBLE_EQ(f_copy(0), f(0));
++  EXPECT_DOUBLE_EQ(jackknife_se, err_keep(0));
++  EXPECT_NEAR(0., err_keep(1), 1e-14);
++
++  const auto err = sum_interface_.jackknifeError(f, true);
++  EXPECT_DOUBLE_EQ(jackknife_se, err(0));
++  EXPECT_DOUBLE_EQ(x_mean, f(0));  // average of leave-one-out means = full mean
++  EXPECT_DOUBLE_EQ(3., f(1));
++}
++
++TEST_F(MPIJackknifeTest, JackknifeErrorOfLeaveOneOutEstimatesComplex) {
++  // Real and imaginary parts are treated independently.
++  CmplxF f;
++  f(0) = std::complex<double>(loo_mean[rank_], -3. * loo_mean[rank_]);
++  f(1) = std::complex<double>(2., loo_mean[rank_]);
++
++  const auto err = sum_interface_.jackknifeError(f, true);
++  EXPECT_DOUBLE_EQ(jackknife_se, err(0).real());
++  EXPECT_DOUBLE_EQ(3. * jackknife_se, err(0).imag());
++  EXPECT_NEAR(0., err(1).real(), 1e-14);
++  EXPECT_DOUBLE_EQ(jackknife_se, err(1).imag());
++  EXPECT_DOUBLE_EQ(x_mean, f(0).real());
++  EXPECT_DOUBLE_EQ(-3. * x_mean, f(0).imag());
++  EXPECT_DOUBLE_EQ(x_mean, f(1).imag());
++}
++
++// CT-AUX pattern (ctaux_cluster_solver.hpp, collect_measurements): sign * M and the accumulated sign
++// are collected with leaveOneOutSum(.., true) in one delayed batch, then M /= sign.
++TEST_F(MPIJackknifeTest, CtauxPatternEqualSigns) {
++  const double sign_local = 25000.;  // equal workloads, sign 1
++  CmplxF M;                          // sign-weighted sum: sign_local * observation
++  M(0) = std::complex<double>(sign_local * x[rank_], -sign_local * x[rank_]);
++  M(1) = std::complex<double>(sign_local * 2., 0.);
++  double sign = sign_local;
++
++  sum_interface_.leaveOneOutSum(sign, true);
++  sum_interface_.leaveOneOutSum(M, true);
++  sum_interface_.resolveSums();
++  M /= std::complex<double>(sign, 0.);
++
++  EXPECT_DOUBLE_EQ(sign_local * (n_ranks - 1), sign);
++  EXPECT_DOUBLE_EQ(loo_mean[rank_], M(0).real());  // not the n/(n-1)-scaled full mean
++  EXPECT_DOUBLE_EQ(-loo_mean[rank_], M(0).imag());
++  EXPECT_DOUBLE_EQ(2., M(1).real());
++
++  const auto err = sum_interface_.jackknifeError(M, true);
++  EXPECT_DOUBLE_EQ(jackknife_se, err(0).real());
++  EXPECT_DOUBLE_EQ(jackknife_se, err(0).imag());
++  EXPECT_NEAR(0., err(1).real(), 1e-14);
++  EXPECT_DOUBLE_EQ(x_mean, M(0).real());
++  EXPECT_DOUBLE_EQ(-x_mean, M(0).imag());
++}
++
++TEST_F(MPIJackknifeTest, CtauxPatternUnequalSigns) {
++  // Unequal accumulated signs (e.g. unequal workloads or sign problems). Each rank's
++  // leave-one-out estimate is (sum_j A_j - A_i) / (sum_j S_j - S_i), A_j = S_j * x_j.
++  constexpr std::array<double, n_ranks> S{5., 3., 2., -1.};
++  std::array<double, n_ranks> A;
++  for (int i = 0; i < n_ranks; ++i)
++    A[i] = S[i] * x[i];
++  const double S_sum = std::accumulate(S.begin(), S.end(), 0.);
++  const double A_sum = std::accumulate(A.begin(), A.end(), 0.);
++  std::array<double, n_ranks> ratio;
++  for (int i = 0; i < n_ranks; ++i)
++    ratio[i] = (A_sum - A[i]) / (S_sum - S[i]);
++  const double ratio_avg = std::accumulate(ratio.begin(), ratio.end(), 0.) / n_ranks;
++  double ss = 0.;
++  for (int i = 0; i < n_ranks; ++i)
++    ss += (ratio[i] - ratio_avg) * (ratio[i] - ratio_avg);
++  const double expected_err = std::sqrt(double(n_ranks - 1) / n_ranks * ss);
++
++  RealF M;
++  M(0) = A[rank_];
++  M(1) = S[rank_];  // sign-weighted constant 1
++  double sign = S[rank_];
++
++  sum_interface_.leaveOneOutSum(sign, true);
++  sum_interface_.leaveOneOutSum(M, true);
++  sum_interface_.resolveSums();
++  M /= sign;
++
++  EXPECT_DOUBLE_EQ(S_sum - S[rank_], sign);
++  EXPECT_DOUBLE_EQ(ratio[rank_], M(0));
++  EXPECT_DOUBLE_EQ(1., M(1));
++
++  const auto err = sum_interface_.jackknifeError(M, true);
++  EXPECT_DOUBLE_EQ(expected_err, err(0));
++  EXPECT_NEAR(0., err(1), 1e-14);
++  EXPECT_DOUBLE_EQ(ratio_avg, M(0));
++}
++
++int main(int argc, char** argv) {
++  int result = 0;
++
++  MPI_Init(&argc, &argv);
++  int rank;
++  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++
++  ::testing::InitGoogleTest(&argc, argv);
++
++  ::testing::TestEventListeners& listeners = ::testing::UnitTest::GetInstance()->listeners();
++  if (rank != 0) {
++    delete listeners.Release(listeners.default_result_printer());
++    listeners.Append(new dca::testing::MinimalistPrinter);
++  }
++
++  result = RUN_ALL_TESTS();
++
++  MPI_Finalize();
++
++  return result;
++}

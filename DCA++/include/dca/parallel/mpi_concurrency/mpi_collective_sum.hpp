@@ -347,7 +347,7 @@ void MPICollectiveSum::leaveOneOutSum(func::function<Scalar, Domain, DIST>& f, c
   }
   else {
     delayedSum(f);
-    remove_local_value_.back() = false;
+    remove_local_value_.back() = true;
   }
 }
 
@@ -378,7 +378,8 @@ func::function<Scalar, Domain, DIST> MPICollectiveSum::jackknifeError(
 
   sum(err);
 
-  const double scale = double(1) / (double(n - 1) * double(n));
+  // f_i are leave-one-out estimates: Var_jack = (n-1)/n * sum_i (f_i - f_avg)^2.
+  const double scale = double(n - 1) / double(n);
   for (int k = 0; k < err.size(); ++k)
     err(k) = std::sqrt(scale * err(k));
 
@@ -409,7 +410,8 @@ func::function<std::complex<Scalar>, Domain, DIST> MPICollectiveSum::jackknifeEr
 
   sum(err);
 
-  const double scale = 1.0 / (double(n - 1) * double(n));
+  // f_i are leave-one-out estimates: Var_jack = (n-1)/n * sum_i (f_i - f_avg)^2.
+  const double scale = double(n - 1) / double(n);
   for (int k = 0; k < err.size(); ++k) {
     err(k).real(std::sqrt(scale * err(k).real()));
     err(k).imag(std::sqrt(scale * err(k).imag()));

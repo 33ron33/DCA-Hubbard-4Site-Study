@@ -20,6 +20,7 @@
 #include <cstdint>  // for uint64_t
 #include <iostream>
 #include <random>
+#include <stdexcept>
 #include "dca/math/random/random_utils.hpp"
 
 namespace dca {
@@ -75,6 +76,24 @@ public:
 
   void discard(unsigned long long num_discard) {
     engine_.discard(num_discard);
+  }
+
+  // Exact text serialization of the generator state (standard engine and distribution
+  // stream operators). Used to continue one random-number stream across separate
+  // processes, e.g. the external single-shot solver in the modular DCA loop.
+  void writeState(std::ostream& stream) const {
+    stream << initial_seed_ << ' ' << global_id_ << '\n' << engine_ << '\n' << distro_ << '\n';
+  }
+
+  void readState(std::istream& stream) {
+    uint64_t initial_seed;
+    int global_id;
+    stream >> initial_seed >> global_id;
+    if (!stream || initial_seed != initial_seed_ || global_id != global_id_)
+      throw std::runtime_error("Random-number state was written for a different seed or generator id.");
+    stream >> engine_ >> distro_;
+    if (!stream)
+      throw std::runtime_error("Could not read the random-number generator state.");
   }
 
 private:

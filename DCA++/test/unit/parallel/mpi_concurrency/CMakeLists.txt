@@ -16,6 +16,12 @@ dca_add_gtest(mpi_collective_min_test
 dca_add_gtest(mpi_collective_sum_test
   MPI MPI_NUMPROC 6
   LIBS ${MPI_TEST_LIBS} function)
+dca_add_gtest(mpi_jackknife_test
+  MPI MPI_NUMPROC 4
+  LIBS ${MPI_TEST_LIBS} function)
+dca_add_gtest(mpi_accumulated_sign_test
+  MPI MPI_NUMPROC 4
+  LIBS ${MPI_TEST_LIBS} function)
 dca_add_gtest(mpi_packing_test
   MPI MPI_NUMPROC 1
   LIBS ${MPI_TEST_LIBS} function)
