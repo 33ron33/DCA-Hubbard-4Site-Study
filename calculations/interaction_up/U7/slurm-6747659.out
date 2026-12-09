@@ -1,0 +1,3 @@
+gate-a: CAP_REACHED (cap 15 reached; final L2 1.5360e-01 >= 0.005); Stage B LAUNCHED
+  warning CAP_REACHED: native threshold 0.005 not met in 15 iterations (final L2 1.5360e-01); not converged by the native criterion
+verify-b: VERIFIED

@@ -1,0 +1,9 @@
+kind,label,Kx_over_pi,Ky_over_pi,patch_area_fraction,x,y
+K,Gamma,0,0,0.25,,
+K,X1,0,1,0.25,,
+K,X2,1,0,0.25,,
+K,M,1,1,0.25,,
+R,R0,,,,0,0
+R,R1,,,,0,1
+R,R2,,,,1,0
+R,R3,,,,1,1

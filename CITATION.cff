@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: >-
+  If you use the data, scripts or modified DCA++ source in this repository, please cite this repository and
+  the DCA++ paper listed under references.
+title: "Nonlocal Correlations in the Hubbard Model: Dynamical Cluster Approximation (PHYS 593 companion repository)"
+type: software
+authors:
+  - family-names: Nain
+    given-names: Rohan
+    affiliation: "Department of Physics and Astronomy, University of Tennessee, Knoxville"
+abstract: >-
+  Numerical investigation of nonlocal electronic correlations in the half-filled two-dimensional Hubbard
+  model using the four-site dynamical cluster approximation and the CT-AUX quantum Monte Carlo solver
+  (DCA++). Contains the DCA++ source used (upstream revision 1377e599 with local corrections), build and
+  run scripts, the records of the 14 production calculations (U/t = 2-8, beta t = 25, ascending and
+  descending sweeps), the numerical data and the scripts for the report figures.
+repository-code: "https://github.com/33ron33/DCA-Hubbard-4Site-Study"
+license:
+  - BSD-3-Clause
+  - CC-BY-4.0
+keywords:
+  - Hubbard model
+  - dynamical cluster approximation
+  - DCA++
+  - CT-AUX
+  - quantum Monte Carlo
+references:
+  - type: article
+    authors:
+      - family-names: Hähner
+        given-names: Urs R.
+      - family-names: Alvarez
+        given-names: Gonzalo
+      - family-names: Maier
+        given-names: Thomas A.
+      - family-names: Solcà
+        given-names: Raffaele
+      - family-names: Staar
+        given-names: Peter
+      - family-names: Summers
+        given-names: Michael S.
+      - family-names: Schulthess
+        given-names: Thomas C.
+    title: "DCA++: A software framework to solve correlated electron problems with modern quantum cluster methods"
+    journal: "Computer Physics Communications"
+    volume: 246
+    start: 106709
+    year: 2020
+  - type: report
+    authors:
+      - family-names: Nain
+        given-names: Rohan
+    title: "Nonlocal Correlations in the Hubbard Model: Dynamical Cluster Approximation"
+    institution:
+      name: "University of Tennessee, Knoxville"
+    notes: "PHYS 593 Independent Study report; supervisor: Prof. Steven Johnston"
+    year: 2026
+    month: 12
+    date-published: 2026-12-10

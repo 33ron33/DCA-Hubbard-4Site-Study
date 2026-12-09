@@ -1,0 +1,25 @@
+# CMake options of the production build (identical for the verification build).
+# Compilers: the MPI wrappers mpicc / mpicxx of OpenMPI 4.1.8 (GCC 13.4.0).
+-DCMAKE_BUILD_TYPE=Release
+-DCMAKE_C_COMPILER=$(which mpicc)
+-DCMAKE_CXX_COMPILER=$(which mpicxx)
+-DHDF5_ROOT=$HDF5_ROOT
+-DDCA_BUILD_DCA=ON
+-DDCA_BUILD_ANALYSIS=ON
+-DDCA_CLUSTER_SOLVER=CT-AUX
+-DDCA_LATTICE=square
+-DDCA_MODEL=tight-binding
+-DDCA_POINT_GROUP=D4
+-DDCA_WITH_MPI=ON
+-DDCA_WITH_CUDA=OFF
+-DDCA_WITH_THREADED_SOLVER=ON
+# Defaults left unchanged (recorded from the production CMake cache):
+#   CMAKE_CXX_FLAGS_RELEASE = -O3 -DNDEBUG, DCA_RNG = std::mt19937_64, DCA_PROFILER = None,
+#   DCA_WITH_SINGLE_PRECISION_MC = OFF, DCA_WITH_AUTOTUNING = OFF, DCA_WITH_HPX = OFF
+#
+# Regression-test build (separate directory): same options with
+-DDCA_BUILD_DCA=OFF
+-DDCA_BUILD_ANALYSIS=OFF
+-DDCA_WITH_TESTS_FAST=ON
+-DTEST_RUNNER=mpirun
+-DMPIEXEC_NUMPROC_FLAG=-n

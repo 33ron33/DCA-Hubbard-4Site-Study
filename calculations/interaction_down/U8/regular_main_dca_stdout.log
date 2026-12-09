@@ -1,0 +1,1828 @@
+
+********************************************************************************
+**********                        Git Version                         **********
+********************************************************************************
+
+Last commit:
+commit 2097f751efa88a668a04096c2605f593b5d88b39
+Author: Rohan Nain <<redacted-email>>
+Date:   Mon Dec 7 12:25:06 2026 -0500
+
+    Fixing accumulated sign normalization
+
+Working tree:
+ M include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp
+ M include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp
+ M test/unit/parallel/mpi_concurrency/CMakeLists.txt
+ M test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp
+?? include/dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp
+?? test/unit/parallel/mpi_concurrency/mpi_accumulated_sign_test.cpp
+?? test/unit/parallel/mpi_concurrency/mpi_jackknife_test.cpp
+
+
+********************************************************************************
+**********                          Modules                           **********
+********************************************************************************
+
+Currently Loaded Modulefiles:
+ 1) gcc/13.4.0            3) cmake/3.30.5-gcc    5) openblas/0.3.12  
+ 2) openmpi/4.1.8-gcc13   4) fftw/3.3.11-gcc13  
+
+
+********************************************************************************
+**********                       CMake Options                        **********
+********************************************************************************
+
+DCA_WITH_CUDA = OFF
+
+DCA_WITH_MPI = ON
+DCA_WITH_THREADED_SOLVER = ON
+
+DCA_CLUSTER_SOLVER = CT-AUX
+DCA_LATTICE = square
+DCA_POINT_GROUP = D4
+DCA_MODEL = tight-binding
+DCA_RNG = std::mt19937_64
+DCA_PROFILER = None
+DCA_WITH_AUTOTUNING = OFF
+DCA_WITH_GNUPLOT = OFF
+DCA_WITH_SINGLE_PRECISION_MC = OFF
+DCA_WITH_SINGLE_PRECISION_TP_MEASUREMENTS = OFF
+DCA_WITH_MEMORY_SAVINGS = OFF
+DCA_WITH_MANAGED_MEMORY = OFF
+
+DCA_WITH_QMC_BIT = OFF
+
+
+********************************************************************************
+**********                     DCA(+) Calculation                     **********
+********************************************************************************
+
+Start time : 07-12-2026 18:56:58
+
+MPI-world set up: 4 processes.
+
+Input read and broadcast.
+Model updated.
+0
+0
+	 name        : CLUSTER MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : CLUSTER REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 4
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	4.000000e+00
+
+	 basis : 
+			3.141593e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	3.141593e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	2.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	2.000000e+00	
+
+	 inverse-basis : 
+			3.183099e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	3.183099e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	5.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	5.000000e-01	
+
+
+	0	|	0.000000e+00	0.000000e+00		0.000000e+00	0.000000e+00	
+	1	|	0.000000e+00	3.141593e+00		0.000000e+00	1.000000e+00	
+	2	|	3.141593e+00	0.000000e+00		1.000000e+00	0.000000e+00	
+	3	|	3.141593e+00	3.141593e+00		1.000000e+00	1.000000e+00	
+
+
+	MOMENTUM_SPACE k-space symmetries : 
+
+	0, 0	|		0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0
+	1, 0	|		1, 0	2, 0	1, 0	2, 0	2, 0	1, 0	2, 0	1, 0
+	2, 0	|		2, 0	1, 0	2, 0	1, 0	1, 0	2, 0	1, 0	2, 0
+	3, 0	|		3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0
+
+
+
+	REAL_SPACE symmetries : 
+
+	0, 0	|		0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0
+	1, 0	|		1, 0	2, 0	1, 0	2, 0	2, 0	1, 0	2, 0	1, 0
+	2, 0	|		2, 0	1, 0	2, 0	1, 0	1, 0	2, 0	1, 0	2, 0
+	3, 0	|		3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0
+
+	 name        : LATTICE_SP MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_SP REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 64
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	6.400000e+01
+
+	 basis : 
+			7.853982e-01	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	7.853982e-01	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	8.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	8.000000e+00	
+
+	 inverse-basis : 
+			1.273240e+00	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.273240e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.250000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.250000e-01	
+
+
+	 name        : LATTICE_Q MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_Q REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 1
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	1.000000e+00
+
+	 basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e+00	
+
+
+	 name        : LATTICE_Q_FINE MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_Q_FINE REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 100
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	1.000000e+02
+
+	 basis : 
+			6.283185e-01	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e-01	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+01	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+01	
+
+	 inverse-basis : 
+			1.591549e+00	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e-01	
+
+
+	 name        : LATTICE_TP MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_TP REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 4
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	4.000000e+00
+
+	 basis : 
+			3.141593e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	3.141593e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	2.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	2.000000e+00	
+
+	 inverse-basis : 
+			3.183099e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	3.183099e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	5.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	5.000000e-01	
+
+
+Domains updated.
+H_0 and H_int initialization start:    07-12-2026 18:56:58
+H_0 and H_int initialization end:      07-12-2026 18:56:58
+H_0 and H_int initialization duration: 4.278900e-05 s
+
+G_0 initialization start:    07-12-2026 18:56:58
+G_0 initialization end:      07-12-2026 18:56:58
+G_0 initialization duration: 4.648000e-06 s
+
+dca_data initialized.
+
+
+	interpolation_sp is created 07-12-2026 18:56:58
+
+	 CT-AUX Integrator is born 
+
+
+
+	DcaLoop has started 	07-12-2026 18:56:59
+
+dca_loop initialized.
+
+		 coarsegrain-Selfenergy 07-12-2026 18:56:59
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00
+0.000000e+00	3.141593e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00
+3.141593e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00
+3.141593e+00	3.141593e+00	0.000000e+00	0.000000e+00	0.000000e+00	0.000000e+00
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 18:56:59
+		 cluster-exclusion-step 07-12-2026 18:57:01
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 0)
+
+Threaded QMC integration has started: 07-12-2026 18:57:01
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 16	       N = 16	07-12-2026 18:57:01
+			            10 % completed	     <k> = 327	       N = 327	07-12-2026 18:57:38
+			            20 % completed	     <k> = 346	       N = 346	07-12-2026 18:58:15
+			            30 % completed	     <k> = 324	       N = 324	07-12-2026 18:58:52
+			            40 % completed	     <k> = 376	       N = 376	07-12-2026 18:59:29
+			            50 % completed	     <k> = 392	       N = 392	07-12-2026 19:00:07
+			            60 % completed	     <k> = 339	       N = 339	07-12-2026 19:00:44
+			            70 % completed	     <k> = 368	       N = 368	07-12-2026 19:01:20
+			            80 % completed	     <k> = 370	       N = 370	07-12-2026 19:01:57
+			            90 % completed	     <k> = 376	       N = 376	07-12-2026 19:02:34
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 373	       N = 373	07-12-2026 19:03:10
+			            10 % completed	     <k> = 330	       N = 330	07-12-2026 19:04:25
+			            20 % completed	     <k> = 352	       N = 352	07-12-2026 19:05:40
+			            30 % completed	     <k> = 344	       N = 344	07-12-2026 19:06:55
+			            40 % completed	     <k> = 369	       N = 369	07-12-2026 19:08:11
+			            50 % completed	     <k> = 352	       N = 352	07-12-2026 19:09:26
+			            60 % completed	     <k> = 363	       N = 363	07-12-2026 19:10:42
+			            70 % completed	     <k> = 356	       N = 356	07-12-2026 19:11:58
+			            80 % completed	     <k> = 357	       N = 357	07-12-2026 19:13:13
+			            90 % completed	     <k> = 379	       N = 379	07-12-2026 19:14:28
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 354.467
+average number of delayed spins: 24.8438
+# creations / # annihilations: 0.999745
+
+Threaded on-node integration has ended: 07-12-2026 19:15:43
+
+Total number of measurements: 100000
+QMC-time	1.121443e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 19:15:43
+
+			 QMC-local-time : 1.121443e+03 [sec]
+			 QMC-total-time : 4.476131e+03 [sec]
+			 Gflop   : 5.275531e+04 [Gf]
+			 Gflop/s   : 4.704235e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 19:15:43
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.502696e+01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 7.637992e+00
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 19:15:43
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 19:15:45)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:15:45
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-2.742273e+00	-1.611836e-01	-2.742273e+00	-1.611836e-01
+0.000000e+00	3.141593e+00	4.827510e-11	-1.502696e+01	4.827510e-11	-1.502696e+01
+3.141593e+00	0.000000e+00	4.827510e-11	-1.502696e+01	4.827510e-11	-1.502696e+01
+3.141593e+00	3.141593e+00	2.742273e+00	-1.611836e-01	2.742273e+00	-1.611836e-01
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:15:45
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-2.742273e+00	-1.611836e-01	-2.742273e+00	-1.611836e-01
+0.000000e+00	3.141593e+00	4.827510e-11	-1.502696e+01	4.827510e-11	-1.502696e+01
+3.141593e+00	0.000000e+00	4.827510e-11	-1.502696e+01	4.827510e-11	-1.502696e+01
+3.141593e+00	3.141593e+00	2.742273e+00	-1.611836e-01	2.742273e+00	-1.611836e-01
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 19:15:45
+		 cluster-exclusion-step 07-12-2026 19:15:48
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 1)
+
+Threaded QMC integration has started: 07-12-2026 19:15:48
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 368	       N = 368	07-12-2026 19:15:48
+			            10 % completed	     <k> = 334	       N = 334	07-12-2026 19:16:25
+			            20 % completed	     <k> = 343	       N = 343	07-12-2026 19:17:04
+			            30 % completed	     <k> = 338	       N = 338	07-12-2026 19:17:43
+			            40 % completed	     <k> = 347	       N = 347	07-12-2026 19:18:21
+			            50 % completed	     <k> = 371	       N = 371	07-12-2026 19:18:59
+			            60 % completed	     <k> = 355	       N = 355	07-12-2026 19:19:38
+			            70 % completed	     <k> = 370	       N = 370	07-12-2026 19:20:17
+			            80 % completed	     <k> = 348	       N = 348	07-12-2026 19:20:55
+			            90 % completed	     <k> = 333	       N = 333	07-12-2026 19:21:34
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 363	       N = 363	07-12-2026 19:22:12
+			            10 % completed	     <k> = 346	       N = 346	07-12-2026 19:23:31
+			            20 % completed	     <k> = 408	       N = 408	07-12-2026 19:24:49
+			            30 % completed	     <k> = 378	       N = 378	07-12-2026 19:26:08
+			            40 % completed	     <k> = 365	       N = 365	07-12-2026 19:27:25
+			            50 % completed	     <k> = 380	       N = 380	07-12-2026 19:28:44
+			            60 % completed	     <k> = 352	       N = 352	07-12-2026 19:30:02
+			            70 % completed	     <k> = 327	       N = 327	07-12-2026 19:31:20
+			            80 % completed	     <k> = 391	       N = 391	07-12-2026 19:32:38
+			            90 % completed	     <k> = 358	       N = 358	07-12-2026 19:33:56
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.714
+average number of delayed spins: 24.9071
+# creations / # annihilations: 0.999809
+
+Threaded on-node integration has ended: 07-12-2026 19:35:13
+
+Total number of measurements: 100000
+QMC-time	1.165372e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 19:35:13
+
+			 QMC-local-time : 1.165372e+03 [sec]
+			 QMC-total-time : 4.639284e+03 [sec]
+			 Gflop   : 5.545121e+04 [Gf]
+			 Gflop/s   : 4.758242e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 19:35:13
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 3.892966e+01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 1.946595e+01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 19:35:14
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 19:35:16)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:35:16
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.155425e+00	-1.008296e-01	-3.155425e+00	-1.008296e-01
+0.000000e+00	3.141593e+00	1.131891e-08	-5.395662e+01	1.131891e-08	-5.395662e+01
+3.141593e+00	0.000000e+00	1.131891e-08	-5.395662e+01	1.131891e-08	-5.395662e+01
+3.141593e+00	3.141593e+00	3.155425e+00	-1.008296e-01	3.155425e+00	-1.008296e-01
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:35:16
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.155425e+00	-1.008296e-01	-3.155425e+00	-1.008296e-01
+0.000000e+00	3.141593e+00	1.131891e-08	-5.395662e+01	1.131891e-08	-5.395662e+01
+3.141593e+00	0.000000e+00	1.131891e-08	-5.395662e+01	1.131891e-08	-5.395662e+01
+3.141593e+00	3.141593e+00	3.155425e+00	-1.008296e-01	3.155425e+00	-1.008296e-01
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 19:35:16
+		 cluster-exclusion-step 07-12-2026 19:35:18
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 2)
+
+Threaded QMC integration has started: 07-12-2026 19:35:18
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 330	       N = 330	07-12-2026 19:35:19
+			            10 % completed	     <k> = 352	       N = 352	07-12-2026 19:35:56
+			            20 % completed	     <k> = 401	       N = 401	07-12-2026 19:36:34
+			            30 % completed	     <k> = 398	       N = 398	07-12-2026 19:37:13
+			            40 % completed	     <k> = 362	       N = 362	07-12-2026 19:37:51
+			            50 % completed	     <k> = 365	       N = 365	07-12-2026 19:38:29
+			            60 % completed	     <k> = 339	       N = 339	07-12-2026 19:39:07
+			            70 % completed	     <k> = 339	       N = 339	07-12-2026 19:39:44
+			            80 % completed	     <k> = 340	       N = 340	07-12-2026 19:40:22
+			            90 % completed	     <k> = 376	       N = 376	07-12-2026 19:40:59
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 362	       N = 362	07-12-2026 19:41:37
+			            10 % completed	     <k> = 352	       N = 352	07-12-2026 19:42:55
+			            20 % completed	     <k> = 347	       N = 347	07-12-2026 19:44:12
+			            30 % completed	     <k> = 375	       N = 375	07-12-2026 19:45:30
+			            40 % completed	     <k> = 374	       N = 374	07-12-2026 19:46:48
+			            50 % completed	     <k> = 338	       N = 338	07-12-2026 19:48:06
+			            60 % completed	     <k> = 366	       N = 366	07-12-2026 19:49:24
+			            70 % completed	     <k> = 373	       N = 373	07-12-2026 19:50:41
+			            80 % completed	     <k> = 356	       N = 356	07-12-2026 19:51:59
+			            90 % completed	     <k> = 331	       N = 331	07-12-2026 19:53:16
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.052
+average number of delayed spins: 24.923
+# creations / # annihilations: 1.00069
+
+Threaded on-node integration has ended: 07-12-2026 19:54:35
+
+Total number of measurements: 100000
+QMC-time	1.156484e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 19:54:41
+
+			 QMC-local-time : 1.156484e+03 [sec]
+			 QMC-total-time : 4.627274e+03 [sec]
+			 Gflop   : 5.577601e+04 [Gf]
+			 Gflop/s   : 4.822896e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 19:54:41
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.057903e+01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 5.289769e+00
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 19:54:42
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 19:54:44)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:54:44
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.259508e+00	-9.977250e-02	-3.259508e+00	-9.977250e-02
+0.000000e+00	3.141593e+00	2.158449e-08	-6.453565e+01	2.158449e-08	-6.453565e+01
+3.141593e+00	0.000000e+00	2.158449e-08	-6.453565e+01	2.158449e-08	-6.453565e+01
+3.141593e+00	3.141593e+00	3.259508e+00	-9.977250e-02	3.259508e+00	-9.977250e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 19:54:44
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.259508e+00	-9.977250e-02	-3.259508e+00	-9.977250e-02
+0.000000e+00	3.141593e+00	2.158449e-08	-6.453565e+01	2.158449e-08	-6.453565e+01
+3.141593e+00	0.000000e+00	2.158449e-08	-6.453565e+01	2.158449e-08	-6.453565e+01
+3.141593e+00	3.141593e+00	3.259508e+00	-9.977250e-02	3.259508e+00	-9.977250e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 19:54:44
+		 cluster-exclusion-step 07-12-2026 19:54:46
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 3)
+
+Threaded QMC integration has started: 07-12-2026 19:54:46
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 338	       N = 338	07-12-2026 19:54:46
+			            10 % completed	     <k> = 388	       N = 388	07-12-2026 19:55:24
+			            20 % completed	     <k> = 345	       N = 345	07-12-2026 19:56:02
+			            30 % completed	     <k> = 362	       N = 362	07-12-2026 19:56:41
+			            40 % completed	     <k> = 377	       N = 377	07-12-2026 19:57:19
+			            50 % completed	     <k> = 372	       N = 372	07-12-2026 19:57:57
+			            60 % completed	     <k> = 346	       N = 346	07-12-2026 19:58:35
+			            70 % completed	     <k> = 366	       N = 366	07-12-2026 19:59:13
+			            80 % completed	     <k> = 375	       N = 375	07-12-2026 19:59:51
+			            90 % completed	     <k> = 374	       N = 374	07-12-2026 20:00:29
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 357	       N = 357	07-12-2026 20:01:07
+			            10 % completed	     <k> = 334	       N = 334	07-12-2026 20:02:26
+			            20 % completed	     <k> = 350	       N = 350	07-12-2026 20:03:43
+			            30 % completed	     <k> = 381	       N = 381	07-12-2026 20:05:01
+			            40 % completed	     <k> = 358	       N = 358	07-12-2026 20:06:20
+			            50 % completed	     <k> = 360	       N = 360	07-12-2026 20:07:38
+			            60 % completed	     <k> = 339	       N = 339	07-12-2026 20:08:56
+			            70 % completed	     <k> = 351	       N = 351	07-12-2026 20:10:14
+			            80 % completed	     <k> = 349	       N = 349	07-12-2026 20:11:33
+			            90 % completed	     <k> = 363	       N = 363	07-12-2026 20:12:51
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.084
+average number of delayed spins: 24.9409
+# creations / # annihilations: 1.00021
+
+Threaded on-node integration has ended: 07-12-2026 20:14:09
+
+Total number of measurements: 100000
+QMC-time	1.162936e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 20:14:12
+
+			 QMC-local-time : 1.162936e+03 [sec]
+			 QMC-total-time : 4.640929e+03 [sec]
+			 Gflop   : 5.578124e+04 [Gf]
+			 Gflop/s   : 4.796587e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 20:14:12
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.239928e+00
+		 |Sigma_QMC - Sigma_cg|_2 ~ 6.200524e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 20:14:12
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 20:14:15)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:14:15
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.239993e+00	-9.226510e-02	-3.239993e+00	-9.226510e-02
+0.000000e+00	3.141593e+00	2.404321e-08	-6.577558e+01	2.404321e-08	-6.577558e+01
+3.141593e+00	0.000000e+00	2.404321e-08	-6.577558e+01	2.404321e-08	-6.577558e+01
+3.141593e+00	3.141593e+00	3.239993e+00	-9.226510e-02	3.239993e+00	-9.226510e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:14:15
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.239993e+00	-9.226510e-02	-3.239993e+00	-9.226510e-02
+0.000000e+00	3.141593e+00	2.404321e-08	-6.577558e+01	2.404321e-08	-6.577558e+01
+3.141593e+00	0.000000e+00	2.404321e-08	-6.577558e+01	2.404321e-08	-6.577558e+01
+3.141593e+00	3.141593e+00	3.239993e+00	-9.226510e-02	3.239993e+00	-9.226510e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 20:14:15
+		 cluster-exclusion-step 07-12-2026 20:14:17
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 4)
+
+Threaded QMC integration has started: 07-12-2026 20:14:17
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 376	       N = 376	07-12-2026 20:14:17
+			            10 % completed	     <k> = 340	       N = 340	07-12-2026 20:14:55
+			            20 % completed	     <k> = 362	       N = 362	07-12-2026 20:15:33
+			            30 % completed	     <k> = 340	       N = 340	07-12-2026 20:16:11
+			            40 % completed	     <k> = 404	       N = 404	07-12-2026 20:16:48
+			            50 % completed	     <k> = 327	       N = 327	07-12-2026 20:17:26
+			            60 % completed	     <k> = 397	       N = 397	07-12-2026 20:18:05
+			            70 % completed	     <k> = 366	       N = 366	07-12-2026 20:18:43
+			            80 % completed	     <k> = 346	       N = 346	07-12-2026 20:19:22
+			            90 % completed	     <k> = 398	       N = 398	07-12-2026 20:19:59
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 382	       N = 382	07-12-2026 20:20:37
+			            10 % completed	     <k> = 327	       N = 327	07-12-2026 20:21:54
+			            20 % completed	     <k> = 322	       N = 322	07-12-2026 20:23:10
+			            30 % completed	     <k> = 371	       N = 371	07-12-2026 20:24:25
+			            40 % completed	     <k> = 372	       N = 372	07-12-2026 20:25:42
+			            50 % completed	     <k> = 399	       N = 399	07-12-2026 20:26:57
+			            60 % completed	     <k> = 387	       N = 387	07-12-2026 20:28:13
+			            70 % completed	     <k> = 351	       N = 351	07-12-2026 20:29:29
+			            80 % completed	     <k> = 357	       N = 357	07-12-2026 20:30:45
+			            90 % completed	     <k> = 378	       N = 378	07-12-2026 20:32:01
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 362.286
+average number of delayed spins: 24.9086
+# creations / # annihilations: 0.999771
+
+Threaded on-node integration has ended: 07-12-2026 20:33:17
+
+Total number of measurements: 100000
+QMC-time	1.139917e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 20:33:27
+
+			 QMC-local-time : 1.139917e+03 [sec]
+			 QMC-total-time : 4.549489e+03 [sec]
+			 Gflop   : 5.560781e+04 [Gf]
+			 Gflop/s   : 4.878234e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 20:33:27
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 8.455913e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 4.229479e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 20:33:28
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 20:33:30)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:33:30
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.262166e+00	-9.711524e-02	-3.262166e+00	-9.711524e-02
+0.000000e+00	3.141593e+00	2.383444e-08	-6.492999e+01	2.383444e-08	-6.492999e+01
+3.141593e+00	0.000000e+00	2.383444e-08	-6.492999e+01	2.383444e-08	-6.492999e+01
+3.141593e+00	3.141593e+00	3.262166e+00	-9.711524e-02	3.262166e+00	-9.711524e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:33:30
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.262166e+00	-9.711524e-02	-3.262166e+00	-9.711524e-02
+0.000000e+00	3.141593e+00	2.383444e-08	-6.492999e+01	2.383444e-08	-6.492999e+01
+3.141593e+00	0.000000e+00	2.383444e-08	-6.492999e+01	2.383444e-08	-6.492999e+01
+3.141593e+00	3.141593e+00	3.262166e+00	-9.711524e-02	3.262166e+00	-9.711524e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 20:33:30
+		 cluster-exclusion-step 07-12-2026 20:33:33
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 5)
+
+Threaded QMC integration has started: 07-12-2026 20:33:33
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 347	       N = 347	07-12-2026 20:33:33
+			            10 % completed	     <k> = 378	       N = 378	07-12-2026 20:34:09
+			            20 % completed	     <k> = 376	       N = 376	07-12-2026 20:34:46
+			            30 % completed	     <k> = 339	       N = 339	07-12-2026 20:35:23
+			            40 % completed	     <k> = 336	       N = 336	07-12-2026 20:36:00
+			            50 % completed	     <k> = 386	       N = 386	07-12-2026 20:36:37
+			            60 % completed	     <k> = 357	       N = 357	07-12-2026 20:37:14
+			            70 % completed	     <k> = 405	       N = 405	07-12-2026 20:37:51
+			            80 % completed	     <k> = 373	       N = 373	07-12-2026 20:38:29
+			            90 % completed	     <k> = 386	       N = 386	07-12-2026 20:39:06
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 387	       N = 387	07-12-2026 20:39:43
+			            10 % completed	     <k> = 370	       N = 370	07-12-2026 20:40:59
+			            20 % completed	     <k> = 389	       N = 389	07-12-2026 20:42:16
+			            30 % completed	     <k> = 352	       N = 352	07-12-2026 20:43:33
+			            40 % completed	     <k> = 365	       N = 365	07-12-2026 20:44:49
+			            50 % completed	     <k> = 347	       N = 347	07-12-2026 20:46:06
+			            60 % completed	     <k> = 385	       N = 385	07-12-2026 20:47:22
+			            70 % completed	     <k> = 370	       N = 370	07-12-2026 20:48:38
+			            80 % completed	     <k> = 332	       N = 332	07-12-2026 20:49:55
+			            90 % completed	     <k> = 372	       N = 372	07-12-2026 20:51:11
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.304
+average number of delayed spins: 24.9023
+# creations / # annihilations: 0.9994
+
+Threaded on-node integration has ended: 07-12-2026 20:52:27
+
+Total number of measurements: 100000
+QMC-time	1.134390e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 20:52:34
+
+			 QMC-local-time : 1.134390e+03 [sec]
+			 QMC-total-time : 4.534417e+03 [sec]
+			 Gflop   : 5.546897e+04 [Gf]
+			 Gflop/s   : 4.889763e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 20:52:34
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 5.871248e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 2.935681e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 20:52:34
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 20:52:36)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:52:36
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.258728e+00	-9.587426e-02	-3.258728e+00	-9.587426e-02
+0.000000e+00	3.141593e+00	2.336471e-08	-6.551711e+01	2.336471e-08	-6.551711e+01
+3.141593e+00	0.000000e+00	2.336471e-08	-6.551711e+01	2.336471e-08	-6.551711e+01
+3.141593e+00	3.141593e+00	3.258728e+00	-9.587426e-02	3.258728e+00	-9.587426e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 20:52:36
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.258728e+00	-9.587426e-02	-3.258728e+00	-9.587426e-02
+0.000000e+00	3.141593e+00	2.336471e-08	-6.551711e+01	2.336471e-08	-6.551711e+01
+3.141593e+00	0.000000e+00	2.336471e-08	-6.551711e+01	2.336471e-08	-6.551711e+01
+3.141593e+00	3.141593e+00	3.258728e+00	-9.587426e-02	3.258728e+00	-9.587426e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 20:52:36
+		 cluster-exclusion-step 07-12-2026 20:52:39
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 6)
+
+Threaded QMC integration has started: 07-12-2026 20:52:39
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 406	       N = 406	07-12-2026 20:52:39
+			            10 % completed	     <k> = 355	       N = 355	07-12-2026 20:53:16
+			            20 % completed	     <k> = 358	       N = 358	07-12-2026 20:53:53
+			            30 % completed	     <k> = 332	       N = 332	07-12-2026 20:54:29
+			            40 % completed	     <k> = 370	       N = 370	07-12-2026 20:55:05
+			            50 % completed	     <k> = 332	       N = 332	07-12-2026 20:55:42
+			            60 % completed	     <k> = 382	       N = 382	07-12-2026 20:56:19
+			            70 % completed	     <k> = 413	       N = 413	07-12-2026 20:56:55
+			            80 % completed	     <k> = 351	       N = 351	07-12-2026 20:57:32
+			            90 % completed	     <k> = 340	       N = 340	07-12-2026 20:58:09
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 389	       N = 389	07-12-2026 20:58:46
+			            10 % completed	     <k> = 377	       N = 377	07-12-2026 21:00:02
+			            20 % completed	     <k> = 370	       N = 370	07-12-2026 21:01:17
+			            30 % completed	     <k> = 380	       N = 380	07-12-2026 21:02:33
+			            40 % completed	     <k> = 358	       N = 358	07-12-2026 21:03:49
+			            50 % completed	     <k> = 342	       N = 342	07-12-2026 21:05:05
+			            60 % completed	     <k> = 381	       N = 381	07-12-2026 21:06:21
+			            70 % completed	     <k> = 328	       N = 328	07-12-2026 21:07:38
+			            80 % completed	     <k> = 356	       N = 356	07-12-2026 21:08:54
+			            90 % completed	     <k> = 355	       N = 355	07-12-2026 21:10:11
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 362.337
+average number of delayed spins: 24.8981
+# creations / # annihilations: 0.999164
+
+Threaded on-node integration has ended: 07-12-2026 21:11:26
+
+Total number of measurements: 100000
+QMC-time	1.127596e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 21:11:33
+
+			 QMC-local-time : 1.127596e+03 [sec]
+			 QMC-total-time : 4.509459e+03 [sec]
+			 Gflop   : 5.567638e+04 [Gf]
+			 Gflop/s   : 4.937617e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 21:11:33
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 8.235053e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 4.117643e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 21:11:33
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 21:11:36)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:11:36
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.254246e+00	-1.001342e-01	-3.254246e+00	-1.001342e-01
+0.000000e+00	3.141593e+00	2.372125e-08	-6.469360e+01	2.372125e-08	-6.469360e+01
+3.141593e+00	0.000000e+00	2.372125e-08	-6.469360e+01	2.372125e-08	-6.469360e+01
+3.141593e+00	3.141593e+00	3.254246e+00	-1.001342e-01	3.254246e+00	-1.001342e-01
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:11:36
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.254246e+00	-1.001342e-01	-3.254246e+00	-1.001342e-01
+0.000000e+00	3.141593e+00	2.372125e-08	-6.469360e+01	2.372125e-08	-6.469360e+01
+3.141593e+00	0.000000e+00	2.372125e-08	-6.469360e+01	2.372125e-08	-6.469360e+01
+3.141593e+00	3.141593e+00	3.254246e+00	-1.001342e-01	3.254246e+00	-1.001342e-01
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 21:11:36
+		 cluster-exclusion-step 07-12-2026 21:11:38
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 7)
+
+Threaded QMC integration has started: 07-12-2026 21:11:38
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 364	       N = 364	07-12-2026 21:11:38
+			            10 % completed	     <k> = 409	       N = 409	07-12-2026 21:12:15
+			            20 % completed	     <k> = 366	       N = 366	07-12-2026 21:12:52
+			            30 % completed	     <k> = 354	       N = 354	07-12-2026 21:13:30
+			            40 % completed	     <k> = 325	       N = 325	07-12-2026 21:14:07
+			            50 % completed	     <k> = 362	       N = 362	07-12-2026 21:14:44
+			            60 % completed	     <k> = 394	       N = 394	07-12-2026 21:15:21
+			            70 % completed	     <k> = 311	       N = 311	07-12-2026 21:15:58
+			            80 % completed	     <k> = 354	       N = 354	07-12-2026 21:16:35
+			            90 % completed	     <k> = 400	       N = 400	07-12-2026 21:17:12
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 372	       N = 372	07-12-2026 21:17:50
+			            10 % completed	     <k> = 352	       N = 352	07-12-2026 21:19:07
+			            20 % completed	     <k> = 369	       N = 369	07-12-2026 21:20:24
+			            30 % completed	     <k> = 337	       N = 337	07-12-2026 21:21:41
+			            40 % completed	     <k> = 369	       N = 369	07-12-2026 21:22:58
+			            50 % completed	     <k> = 372	       N = 372	07-12-2026 21:24:14
+			            60 % completed	     <k> = 360	       N = 360	07-12-2026 21:25:31
+			            70 % completed	     <k> = 377	       N = 377	07-12-2026 21:26:49
+			            80 % completed	     <k> = 342	       N = 342	07-12-2026 21:28:11
+			            90 % completed	     <k> = 353	       N = 353	07-12-2026 21:29:33
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 360.91
+average number of delayed spins: 24.9128
+# creations / # annihilations: 0.999274
+
+Threaded on-node integration has ended: 07-12-2026 21:30:54
+
+Total number of measurements: 100000
+QMC-time	1.156097e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 21:30:54
+
+			 QMC-local-time : 1.156097e+03 [sec]
+			 QMC-total-time : 4.544417e+03 [sec]
+			 Gflop   : 5.563056e+04 [Gf]
+			 Gflop/s   : 4.811928e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 21:30:54
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.767089e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 8.854363e-02
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 21:30:55
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 21:30:58)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:30:58
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.265672e+00	-9.831285e-02	-3.265672e+00	-9.831285e-02
+0.000000e+00	3.141593e+00	2.139891e-08	-6.451690e+01	2.139891e-08	-6.451690e+01
+3.141593e+00	0.000000e+00	2.139891e-08	-6.451690e+01	2.139891e-08	-6.451690e+01
+3.141593e+00	3.141593e+00	3.265672e+00	-9.831285e-02	3.265672e+00	-9.831285e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:30:58
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.265672e+00	-9.831285e-02	-3.265672e+00	-9.831285e-02
+0.000000e+00	3.141593e+00	2.139891e-08	-6.451690e+01	2.139891e-08	-6.451690e+01
+3.141593e+00	0.000000e+00	2.139891e-08	-6.451690e+01	2.139891e-08	-6.451690e+01
+3.141593e+00	3.141593e+00	3.265672e+00	-9.831285e-02	3.265672e+00	-9.831285e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 21:30:58
+		 cluster-exclusion-step 07-12-2026 21:31:00
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 8)
+
+Threaded QMC integration has started: 07-12-2026 21:31:00
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 369	       N = 369	07-12-2026 21:31:00
+			            10 % completed	     <k> = 356	       N = 356	07-12-2026 21:31:38
+			            20 % completed	     <k> = 366	       N = 366	07-12-2026 21:32:16
+			            30 % completed	     <k> = 350	       N = 350	07-12-2026 21:32:54
+			            40 % completed	     <k> = 333	       N = 333	07-12-2026 21:33:31
+			            50 % completed	     <k> = 345	       N = 345	07-12-2026 21:34:09
+			            60 % completed	     <k> = 345	       N = 345	07-12-2026 21:34:46
+			            70 % completed	     <k> = 383	       N = 383	07-12-2026 21:35:24
+			            80 % completed	     <k> = 372	       N = 372	07-12-2026 21:36:02
+			            90 % completed	     <k> = 353	       N = 353	07-12-2026 21:36:39
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 381	       N = 381	07-12-2026 21:37:17
+			            10 % completed	     <k> = 368	       N = 368	07-12-2026 21:38:34
+			            20 % completed	     <k> = 362	       N = 362	07-12-2026 21:39:51
+			            30 % completed	     <k> = 370	       N = 370	07-12-2026 21:41:08
+			            40 % completed	     <k> = 351	       N = 351	07-12-2026 21:42:25
+			            50 % completed	     <k> = 411	       N = 411	07-12-2026 21:43:41
+			            60 % completed	     <k> = 412	       N = 412	07-12-2026 21:44:58
+			            70 % completed	     <k> = 369	       N = 369	07-12-2026 21:46:16
+			            80 % completed	     <k> = 370	       N = 370	07-12-2026 21:47:32
+			            90 % completed	     <k> = 353	       N = 353	07-12-2026 21:48:50
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 362.736
+average number of delayed spins: 24.9173
+# creations / # annihilations: 1.00003
+
+Threaded on-node integration has ended: 07-12-2026 21:50:07
+
+Total number of measurements: 100000
+QMC-time	1.147363e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 21:50:11
+
+			 QMC-local-time : 1.147363e+03 [sec]
+			 QMC-total-time : 4.556729e+03 [sec]
+			 Gflop   : 5.571335e+04 [Gf]
+			 Gflop/s   : 4.855774e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 21:50:11
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.508550e+00
+		 |Sigma_QMC - Sigma_cg|_2 ~ 7.542773e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 21:50:11
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 21:50:13)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:50:13
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.261999e+00	-9.766776e-02	-3.261999e+00	-9.766776e-02
+0.000000e+00	3.141593e+00	2.425169e-08	-6.602545e+01	2.425169e-08	-6.602545e+01
+3.141593e+00	0.000000e+00	2.425169e-08	-6.602545e+01	2.425169e-08	-6.602545e+01
+3.141593e+00	3.141593e+00	3.261999e+00	-9.766776e-02	3.261999e+00	-9.766776e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 21:50:13
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.261999e+00	-9.766776e-02	-3.261999e+00	-9.766776e-02
+0.000000e+00	3.141593e+00	2.425169e-08	-6.602545e+01	2.425169e-08	-6.602545e+01
+3.141593e+00	0.000000e+00	2.425169e-08	-6.602545e+01	2.425169e-08	-6.602545e+01
+3.141593e+00	3.141593e+00	3.261999e+00	-9.766776e-02	3.261999e+00	-9.766776e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 21:50:13
+		 cluster-exclusion-step 07-12-2026 21:50:16
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 9)
+
+Threaded QMC integration has started: 07-12-2026 21:50:16
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 348	       N = 348	07-12-2026 21:50:16
+			            10 % completed	     <k> = 390	       N = 390	07-12-2026 21:50:53
+			            20 % completed	     <k> = 373	       N = 373	07-12-2026 21:51:30
+			            30 % completed	     <k> = 359	       N = 359	07-12-2026 21:52:07
+			            40 % completed	     <k> = 344	       N = 344	07-12-2026 21:52:44
+			            50 % completed	     <k> = 367	       N = 367	07-12-2026 21:53:22
+			            60 % completed	     <k> = 346	       N = 346	07-12-2026 21:53:59
+			            70 % completed	     <k> = 354	       N = 354	07-12-2026 21:54:37
+			            80 % completed	     <k> = 326	       N = 326	07-12-2026 21:55:14
+			            90 % completed	     <k> = 388	       N = 388	07-12-2026 21:55:52
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 376	       N = 376	07-12-2026 21:56:30
+			            10 % completed	     <k> = 366	       N = 366	07-12-2026 21:57:47
+			            20 % completed	     <k> = 366	       N = 366	07-12-2026 21:59:04
+			            30 % completed	     <k> = 366	       N = 366	07-12-2026 22:00:21
+			            40 % completed	     <k> = 370	       N = 370	07-12-2026 22:01:38
+			            50 % completed	     <k> = 379	       N = 379	07-12-2026 22:02:54
+			            60 % completed	     <k> = 372	       N = 372	07-12-2026 22:04:12
+			            70 % completed	     <k> = 332	       N = 332	07-12-2026 22:05:29
+			            80 % completed	     <k> = 334	       N = 334	07-12-2026 22:06:45
+			            90 % completed	     <k> = 336	       N = 336	07-12-2026 22:08:03
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 362.369
+average number of delayed spins: 24.9116
+# creations / # annihilations: 0.999891
+
+Threaded on-node integration has ended: 07-12-2026 22:09:19
+
+Total number of measurements: 100000
+QMC-time	1.143426e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 22:09:19
+
+			 QMC-local-time : 1.143426e+03 [sec]
+			 QMC-total-time : 4.533108e+03 [sec]
+			 Gflop   : 5.562475e+04 [Gf]
+			 Gflop/s   : 4.864745e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 22:09:19
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 2.986836e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 1.494182e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 22:09:20
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 22:09:22)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:09:22
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.252983e+00	-9.450271e-02	-3.252983e+00	-9.450271e-02
+0.000000e+00	3.141593e+00	2.526911e-08	-6.632413e+01	2.526911e-08	-6.632413e+01
+3.141593e+00	0.000000e+00	2.526911e-08	-6.632413e+01	2.526911e-08	-6.632413e+01
+3.141593e+00	3.141593e+00	3.252983e+00	-9.450271e-02	3.252983e+00	-9.450271e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:09:22
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.252983e+00	-9.450271e-02	-3.252983e+00	-9.450271e-02
+0.000000e+00	3.141593e+00	2.526911e-08	-6.632413e+01	2.526911e-08	-6.632413e+01
+3.141593e+00	0.000000e+00	2.526911e-08	-6.632413e+01	2.526911e-08	-6.632413e+01
+3.141593e+00	3.141593e+00	3.252983e+00	-9.450271e-02	3.252983e+00	-9.450271e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 22:09:22
+		 cluster-exclusion-step 07-12-2026 22:09:25
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 10)
+
+Threaded QMC integration has started: 07-12-2026 22:09:25
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 371	       N = 371	07-12-2026 22:09:25
+			            10 % completed	     <k> = 336	       N = 336	07-12-2026 22:10:02
+			            20 % completed	     <k> = 355	       N = 355	07-12-2026 22:10:40
+			            30 % completed	     <k> = 344	       N = 344	07-12-2026 22:11:18
+			            40 % completed	     <k> = 354	       N = 354	07-12-2026 22:11:57
+			            50 % completed	     <k> = 357	       N = 357	07-12-2026 22:12:35
+			            60 % completed	     <k> = 382	       N = 382	07-12-2026 22:13:14
+			            70 % completed	     <k> = 354	       N = 354	07-12-2026 22:13:52
+			            80 % completed	     <k> = 372	       N = 372	07-12-2026 22:14:31
+			            90 % completed	     <k> = 335	       N = 335	07-12-2026 22:15:09
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 364	       N = 364	07-12-2026 22:15:47
+			            10 % completed	     <k> = 386	       N = 386	07-12-2026 22:17:05
+			            20 % completed	     <k> = 375	       N = 375	07-12-2026 22:18:22
+			            30 % completed	     <k> = 355	       N = 355	07-12-2026 22:19:40
+			            40 % completed	     <k> = 364	       N = 364	07-12-2026 22:20:57
+			            50 % completed	     <k> = 388	       N = 388	07-12-2026 22:22:14
+			            60 % completed	     <k> = 360	       N = 360	07-12-2026 22:23:32
+			            70 % completed	     <k> = 354	       N = 354	07-12-2026 22:24:50
+			            80 % completed	     <k> = 381	       N = 381	07-12-2026 22:26:07
+			            90 % completed	     <k> = 397	       N = 397	07-12-2026 22:27:24
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.936
+average number of delayed spins: 24.9128
+# creations / # annihilations: 0.999934
+
+Threaded on-node integration has ended: 07-12-2026 22:28:41
+
+Total number of measurements: 100000
+QMC-time	1.156070e+03
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 22:28:41
+
+			 QMC-local-time : 1.156070e+03 [sec]
+			 QMC-total-time : 4.549836e+03 [sec]
+			 Gflop   : 5.569558e+04 [Gf]
+			 Gflop/s   : 4.817664e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 22:28:41
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.883521e+00
+		 |Sigma_QMC - Sigma_cg|_2 ~ 9.417806e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 22:28:41
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 22:28:43)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:28:43
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.264276e+00	-9.951719e-02	-3.264276e+00	-9.951719e-02
+0.000000e+00	3.141593e+00	2.046000e-08	-6.444061e+01	2.046000e-08	-6.444061e+01
+3.141593e+00	0.000000e+00	2.046000e-08	-6.444061e+01	2.046000e-08	-6.444061e+01
+3.141593e+00	3.141593e+00	3.264276e+00	-9.951719e-02	3.264276e+00	-9.951719e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:28:43
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.264276e+00	-9.951719e-02	-3.264276e+00	-9.951719e-02
+0.000000e+00	3.141593e+00	2.046000e-08	-6.444061e+01	2.046000e-08	-6.444061e+01
+3.141593e+00	0.000000e+00	2.046000e-08	-6.444061e+01	2.046000e-08	-6.444061e+01
+3.141593e+00	3.141593e+00	3.264276e+00	-9.951719e-02	3.264276e+00	-9.951719e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 22:28:43
+		 cluster-exclusion-step 07-12-2026 22:28:46
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 11)
+
+Threaded QMC integration has started: 07-12-2026 22:28:46
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 338	       N = 338	07-12-2026 22:28:46
+			            10 % completed	     <k> = 349	       N = 349	07-12-2026 22:29:23
+			            20 % completed	     <k> = 351	       N = 351	07-12-2026 22:30:01
+			            30 % completed	     <k> = 383	       N = 383	07-12-2026 22:30:38
+			            40 % completed	     <k> = 350	       N = 350	07-12-2026 22:31:16
+			            50 % completed	     <k> = 334	       N = 334	07-12-2026 22:31:53
+			            60 % completed	     <k> = 378	       N = 378	07-12-2026 22:32:22
+			            70 % completed	     <k> = 378	       N = 378	07-12-2026 22:32:51
+			            80 % completed	     <k> = 414	       N = 414	07-12-2026 22:33:20
+			            90 % completed	     <k> = 380	       N = 380	07-12-2026 22:33:48
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 372	       N = 372	07-12-2026 22:34:17
+			            10 % completed	     <k> = 349	       N = 349	07-12-2026 22:35:20
+			            20 % completed	     <k> = 334	       N = 334	07-12-2026 22:36:23
+			            30 % completed	     <k> = 377	       N = 377	07-12-2026 22:37:26
+			            40 % completed	     <k> = 382	       N = 382	07-12-2026 22:38:30
+			            50 % completed	     <k> = 361	       N = 361	07-12-2026 22:39:33
+			            60 % completed	     <k> = 380	       N = 380	07-12-2026 22:40:36
+			            70 % completed	     <k> = 377	       N = 377	07-12-2026 22:41:39
+			            80 % completed	     <k> = 325	       N = 325	07-12-2026 22:42:43
+			            90 % completed	     <k> = 381	       N = 381	07-12-2026 22:43:47
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 360.905
+average number of delayed spins: 24.9128
+# creations / # annihilations: 0.999457
+
+Threaded on-node integration has ended: 07-12-2026 22:44:49
+
+Total number of measurements: 100000
+QMC-time	9.636447e+02
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 22:45:10
+
+			 QMC-local-time : 9.636447e+02 [sec]
+			 QMC-total-time : 3.856902e+03 [sec]
+			 Gflop   : 5.551052e+04 [Gf]
+			 Gflop/s   : 5.760476e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 22:45:10
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.244441e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 6.376497e-02
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 22:45:11
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 22:45:13)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:45:13
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.236511e+00	-9.693192e-02	-3.236511e+00	-9.693192e-02
+0.000000e+00	3.141593e+00	2.201892e-08	-6.456505e+01	2.201892e-08	-6.456505e+01
+3.141593e+00	0.000000e+00	2.201892e-08	-6.456505e+01	2.201892e-08	-6.456505e+01
+3.141593e+00	3.141593e+00	3.236511e+00	-9.693192e-02	3.236511e+00	-9.693192e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 22:45:13
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.236511e+00	-9.693192e-02	-3.236511e+00	-9.693192e-02
+0.000000e+00	3.141593e+00	2.201892e-08	-6.456505e+01	2.201892e-08	-6.456505e+01
+3.141593e+00	0.000000e+00	2.201892e-08	-6.456505e+01	2.201892e-08	-6.456505e+01
+3.141593e+00	3.141593e+00	3.236511e+00	-9.693192e-02	3.236511e+00	-9.693192e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 22:45:13
+		 cluster-exclusion-step 07-12-2026 22:45:15
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 12)
+
+Threaded QMC integration has started: 07-12-2026 22:45:15
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 361	       N = 361	07-12-2026 22:45:15
+			            10 % completed	     <k> = 387	       N = 387	07-12-2026 22:45:44
+			            20 % completed	     <k> = 334	       N = 334	07-12-2026 22:46:11
+			            30 % completed	     <k> = 340	       N = 340	07-12-2026 22:46:39
+			            40 % completed	     <k> = 358	       N = 358	07-12-2026 22:47:07
+			            50 % completed	     <k> = 341	       N = 341	07-12-2026 22:47:36
+			            60 % completed	     <k> = 381	       N = 381	07-12-2026 22:48:04
+			            70 % completed	     <k> = 362	       N = 362	07-12-2026 22:48:32
+			            80 % completed	     <k> = 368	       N = 368	07-12-2026 22:48:59
+			            90 % completed	     <k> = 353	       N = 353	07-12-2026 22:49:27
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 398	       N = 398	07-12-2026 22:49:55
+			            10 % completed	     <k> = 345	       N = 345	07-12-2026 22:50:58
+			            20 % completed	     <k> = 357	       N = 357	07-12-2026 22:52:01
+			            30 % completed	     <k> = 361	       N = 361	07-12-2026 22:53:03
+			            40 % completed	     <k> = 362	       N = 362	07-12-2026 22:54:05
+			            50 % completed	     <k> = 382	       N = 382	07-12-2026 22:55:08
+			            60 % completed	     <k> = 361	       N = 361	07-12-2026 22:56:11
+			            70 % completed	     <k> = 376	       N = 376	07-12-2026 22:57:13
+			            80 % completed	     <k> = 357	       N = 357	07-12-2026 22:58:15
+			            90 % completed	     <k> = 379	       N = 379	07-12-2026 22:59:18
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.452
+average number of delayed spins: 24.9179
+# creations / # annihilations: 1.00102
+
+Threaded on-node integration has ended: 07-12-2026 23:00:21
+
+Total number of measurements: 100000
+QMC-time	9.054863e+02
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 23:00:32
+
+			 QMC-local-time : 9.054863e+02 [sec]
+			 QMC-total-time : 3.636145e+03 [sec]
+			 Gflop   : 5.567550e+04 [Gf]
+			 Gflop/s   : 6.148685e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 23:00:32
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 6.707901e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 3.363239e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 23:00:32
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 23:00:34)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 23:00:34
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.286376e+00	-9.999120e-02	-3.286376e+00	-9.999120e-02
+0.000000e+00	3.141593e+00	7.421599e-09	-6.523584e+01	7.421599e-09	-6.523584e+01
+3.141593e+00	0.000000e+00	7.421599e-09	-6.523584e+01	7.421599e-09	-6.523584e+01
+3.141593e+00	3.141593e+00	3.286376e+00	-9.999120e-02	3.286376e+00	-9.999120e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 23:00:34
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.286376e+00	-9.999120e-02	-3.286376e+00	-9.999120e-02
+0.000000e+00	3.141593e+00	7.421599e-09	-6.523584e+01	7.421599e-09	-6.523584e+01
+3.141593e+00	0.000000e+00	7.421599e-09	-6.523584e+01	7.421599e-09	-6.523584e+01
+3.141593e+00	3.141593e+00	3.286376e+00	-9.999120e-02	3.286376e+00	-9.999120e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 23:00:34
+		 cluster-exclusion-step 07-12-2026 23:00:36
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 13)
+
+Threaded QMC integration has started: 07-12-2026 23:00:36
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 354	       N = 354	07-12-2026 23:00:36
+			            10 % completed	     <k> = 368	       N = 368	07-12-2026 23:01:04
+			            20 % completed	     <k> = 407	       N = 407	07-12-2026 23:01:32
+			            30 % completed	     <k> = 347	       N = 347	07-12-2026 23:02:00
+			            40 % completed	     <k> = 386	       N = 386	07-12-2026 23:02:28
+			            50 % completed	     <k> = 355	       N = 355	07-12-2026 23:02:56
+			            60 % completed	     <k> = 358	       N = 358	07-12-2026 23:03:24
+			            70 % completed	     <k> = 401	       N = 401	07-12-2026 23:03:52
+			            80 % completed	     <k> = 357	       N = 357	07-12-2026 23:04:20
+			            90 % completed	     <k> = 367	       N = 367	07-12-2026 23:04:47
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 369	       N = 369	07-12-2026 23:05:16
+			            10 % completed	     <k> = 353	       N = 353	07-12-2026 23:06:18
+			            20 % completed	     <k> = 348	       N = 348	07-12-2026 23:07:20
+			            30 % completed	     <k> = 365	       N = 365	07-12-2026 23:08:23
+			            40 % completed	     <k> = 340	       N = 340	07-12-2026 23:09:26
+			            50 % completed	     <k> = 376	       N = 376	07-12-2026 23:10:29
+			            60 % completed	     <k> = 334	       N = 334	07-12-2026 23:11:31
+			            70 % completed	     <k> = 373	       N = 373	07-12-2026 23:12:34
+			            80 % completed	     <k> = 394	       N = 394	07-12-2026 23:13:36
+			            90 % completed	     <k> = 345	       N = 345	07-12-2026 23:14:39
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.683
+average number of delayed spins: 24.9112
+# creations / # annihilations: 1.00021
+
+Threaded on-node integration has ended: 07-12-2026 23:15:41
+
+Total number of measurements: 100000
+QMC-time	9.046658e+02
+accumulator finalized!
+start Monte Carlo integration finalize.
+
+		 Collect measurements 	07-12-2026 23:15:44
+
+			 QMC-local-time : 9.046658e+02 [sec]
+			 QMC-total-time : 3.618584e+03 [sec]
+			 Gflop   : 5.557422e+04 [Gf]
+			 Gflop/s   : 6.143066e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 23:15:44
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 1.890194e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 9.709525e-02
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 23:15:45
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 23:15:47)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 23:15:47
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.241924e+00	-9.761486e-02	-3.241924e+00	-9.761486e-02
+0.000000e+00	3.141593e+00	2.265758e-08	-6.504682e+01	2.265758e-08	-6.504682e+01
+3.141593e+00	0.000000e+00	2.265758e-08	-6.504682e+01	2.265758e-08	-6.504682e+01
+3.141593e+00	3.141593e+00	3.241924e+00	-9.761486e-02	3.241924e+00	-9.761486e-02
+
+
+
+		 coarsegrain-Selfenergy 07-12-2026 23:15:47
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.241924e+00	-9.761486e-02	-3.241924e+00	-9.761486e-02
+0.000000e+00	3.141593e+00	2.265758e-08	-6.504682e+01	2.265758e-08	-6.504682e+01
+3.141593e+00	0.000000e+00	2.265758e-08	-6.504682e+01	2.265758e-08	-6.504682e+01
+3.141593e+00	3.141593e+00	3.241924e+00	-9.761486e-02	3.241924e+00	-9.761486e-02
+
+
+
+		 coarsegrain-Greens-function 07-12-2026 23:15:47
+		 cluster-exclusion-step 07-12-2026 23:15:50
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 14)
+
+Threaded QMC integration has started: 07-12-2026 23:15:50
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 351	       N = 351	07-12-2026 23:15:50
+			            10 % completed	     <k> = 364	       N = 364	07-12-2026 23:16:17
+			            20 % completed	     <k> = 353	       N = 353	07-12-2026 23:16:46
+			            30 % completed	     <k> = 314	       N = 314	07-12-2026 23:17:13
+			            40 % completed	     <k> = 355	       N = 355	07-12-2026 23:17:41
+			            50 % completed	     <k> = 330	       N = 330	07-12-2026 23:18:09
+			            60 % completed	     <k> = 375	       N = 375	07-12-2026 23:18:37
+			            70 % completed	     <k> = 371	       N = 371	07-12-2026 23:19:04
+			            80 % completed	     <k> = 380	       N = 380	07-12-2026 23:19:32
+			            90 % completed	     <k> = 359	       N = 359	07-12-2026 23:20:00
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 333	       N = 333	07-12-2026 23:20:28
+			            10 % completed	     <k> = 362	       N = 362	07-12-2026 23:21:31
+			            20 % completed	     <k> = 396	       N = 396	07-12-2026 23:22:33
+			            30 % completed	     <k> = 348	       N = 348	07-12-2026 23:23:36
+			            40 % completed	     <k> = 391	       N = 391	07-12-2026 23:24:39
+			            50 % completed	     <k> = 340	       N = 340	07-12-2026 23:25:41
+			            60 % completed	     <k> = 349	       N = 349	07-12-2026 23:26:43
+			            70 % completed	     <k> = 364	       N = 364	07-12-2026 23:27:48
+			            80 % completed	     <k> = 333	       N = 333	07-12-2026 23:29:08
+			            90 % completed	     <k> = 333	       N = 333	07-12-2026 23:30:28
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 361.432
+average number of delayed spins: 24.9202
+# creations / # annihilations: 0.999239
+
+Threaded on-node integration has ended: 07-12-2026 23:31:49
+
+Total number of measurements: 100000
+QMC-time	9.592325e+02
+accumulator finalized!
+start Monte Carlo integration finalize.
+Computing Error Bars.
+
+		 Collect measurements 	07-12-2026 23:32:00
+
+			 QMC-local-time : 9.592325e+02 [sec]
+			 QMC-total-time : 3.854896e+03 [sec]
+			 Gflop   : 5.557922e+04 [Gf]
+			 Gflop/s   : 5.794134e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	07-12-2026 23:32:00
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 2.706332e-01
+		 |Sigma_QMC - Sigma_cg|_2 ~ 1.353419e-01
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing Configurations.
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 07-12-2026 23:32:00
+
+			 total-density : 1.000000e+00	 (time : 07-12-2026 23:32:02)
+
+
+		 coarsegrain-Selfenergy 07-12-2026 23:32:02
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-3.246658e+00	-9.538293e-02	-3.246658e+00	-9.538293e-02
+0.000000e+00	3.141593e+00	2.435400e-08	-6.531746e+01	2.435400e-08	-6.531746e+01
+3.141593e+00	0.000000e+00	2.435400e-08	-6.531746e+01	2.435400e-08	-6.531746e+01
+3.141593e+00	3.141593e+00	3.246658e+00	-9.538293e-02	3.246658e+00	-9.538293e-02
+
+
+final output written to file: dca_sp.hdf5
+
+Finish time: 07-12-2026 23:32:04
+
+0
+0
+0
+0
+0
+0

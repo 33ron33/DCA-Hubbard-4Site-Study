@@ -1,0 +1,113 @@
+{
+ "sequence": "4A-UP-01",
+ "cluster": "4A",
+ "direction": "ascending",
+ "U_over_t": 2.0,
+ "beta_t": 25.0,
+ "parent_sequence": null,
+ "slurm": {
+  "job_id": "6747654",
+  "job_name": "dca-4A-up-U2-b25",
+  "dependency": null,
+  "time_limit": "10:00:00",
+  "ranks": 4,
+  "cpus_per_task": 1,
+  "memory_per_cpu_mb": 3800,
+  "constraint": "cascadelake",
+  "submitted_utc": "2026-12-07T22:13:46.897147+00:00",
+  "finished_utc": "2026-12-07T23:54:34.450879+00:00",
+  "failed_earlier_submissions_not_included": [
+   "6747576"
+  ]
+ },
+ "executable_sha256": "b686b3a7ecb6e891e14895ac11631cd8d46cc98d687bd0e32b989dbe6d202633",
+ "settings": {
+  "ranks": 4,
+  "measurements": 100000,
+  "warm_up": 20000,
+  "iterations_A": 15,
+  "accuracy_A": 0.005,
+  "n_frequencies": 1024,
+  "n_tau": 1024,
+  "time_measurement_intervals": 32,
+  "mixing": 1.0,
+  "memory": "16G"
+ },
+ "regular_dca_calculation": {
+  "input": "regular_input.json",
+  "seed": 808519512,
+  "seed_salt": 0,
+  "initial_self_energy": "zero",
+  "iteration_cap": 15,
+  "convergence_tolerance": 0.005,
+  "iterations_performed": 2,
+  "stop_reason": "EARLY_CONVERGED",
+  "stop_detail": "L2 5.2639e-04 < 0.005 at iteration 2",
+  "L2_Sigma_difference_per_iteration": [
+   0.027485478599862962,
+   0.0005263935003646242
+  ],
+  "final_L2": 0.0005263935003646242,
+  "average_sign_per_iteration": [
+   1.0,
+   1.0
+  ],
+  "density_per_iteration": [
+   0.9999999999999993,
+   0.9999999999999993
+  ],
+  "expansion_order_per_iteration": [
+   61.35214999938648,
+   61.260199999387396
+  ],
+  "measurements_per_rank": [
+   25000,
+   25000,
+   25000,
+   25000
+  ],
+  "elapsed_seconds": 72,
+  "slurm_step": "00:01:12|325668K|COMPLETED",
+  "exit_code": 0,
+  "observables_in_report": "final regular iteration 2 (HDF5 group step_1)",
+  "results_hdf5_sha256": "fd886e447225a379581b5b4f77a223c174e6841910ae76f25854bb3408c0d222"
+ },
+ "additional_fixed_bath_calculation": {
+  "input": "additional_input.json",
+  "seed": 2124504469,
+  "seed_salt": 0,
+  "initial_self_energy": "<production-root>/interaction_up/U2_b25_n1/stage_A/attempt_02/results/dca_sp.hdf5",
+  "bath": "Weiss field built from the final regular self-energy and kept fixed (one CT-AUX run)",
+  "error_computation": "JACK_KNIFE",
+  "additional_time_measurements": true,
+  "bath_identity_max_relative_deviation": 8.633190328778235e-16,
+  "L2_versus_input_self_energy": 0.0008031948236498893,
+  "density": 0.9999999999999993,
+  "average_sign_printed": 1.0,
+  "expansion_order": 61.34329999938656,
+  "double_occupancy_per_site": [
+   0.19802513226217913,
+   0.19809804065373618,
+   0.19825304179090592,
+   0.1983004799346786
+  ],
+  "measurements_per_rank": [
+   25000,
+   25000,
+   25000,
+   25000
+  ],
+  "elapsed_seconds": 55,
+  "slurm_step": "00:00:55|326592K|COMPLETED",
+  "exit_code": 0,
+  "status": "VERIFIED",
+  "role": "its self-energy initializes the next interaction strength of the sweep",
+  "results_hdf5_sha256": "3967add40d6f0a5f0fcb348e836b25e08f0b759f241c736452ba4a1ab2ed43e6"
+ },
+ "notes": "Observables shown in the report come from the final regular iteration, not from the additional calculation. HDF5 results are kept in the private research archive (sha256 above).",
+ "record_files": {
+  "slurm_script": "run_attempt_02.sbatch",
+  "slurm_output": "slurm-6747654.out",
+  "slurm_error": "slurm-6747654.err"
+ }
+}

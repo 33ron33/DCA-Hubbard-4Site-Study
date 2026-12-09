@@ -1,0 +1,56 @@
+{
+ "description": "Toolchain and configuration of the DCA++ executable used for the 14 production calculations",
+ "source": {
+  "upstream_repository": "https://github.com/CompFUSE/DCA",
+  "upstream_revision": "1377e599f7463f01511d200d6c360767c50a9430",
+  "local_changes": "DCA++/LOCAL_MODIFICATIONS.patch (see DCA++/MODIFICATIONS.md)",
+  "compiled_files_identical_to_this_repository": 511
+ },
+ "system": {
+  "cluster": "ISAAC (University of Tennessee), Intel Xeon Gold 6248R (Cascade Lake) compute nodes",
+  "os": "RHEL 8, x86_64"
+ },
+ "toolchain": {
+  "compiler": "GCC 13.4.0 via OpenMPI 4.1.8 wrappers (mpicc, mpicxx)",
+  "mpi": "OpenMPI 4.1.8, launched with srun --mpi=pmix",
+  "cmake": "3.30.5",
+  "hdf5": "1.14.5, built from source with C++ bindings (--enable-cxx)",
+  "fftw": "3.3.11",
+  "blas_lapack": "OpenBLAS 0.3.12",
+  "modules": "gcc/13.4.0 openmpi/4.1.8-gcc13 cmake/3.30.5-gcc fftw/3.3.11-gcc13 openblas/0.3.12"
+ },
+ "cmake": {
+  "CMAKE_BUILD_TYPE": "Release",
+  "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+  "DCA_BUILD_DCA": "ON",
+  "DCA_BUILD_ANALYSIS": "ON",
+  "DCA_CLUSTER_SOLVER": "CT-AUX",
+  "DCA_LATTICE": "square",
+  "DCA_MODEL": "tight-binding",
+  "DCA_POINT_GROUP": "D4",
+  "DCA_WITH_MPI": "ON",
+  "DCA_WITH_CUDA": "OFF",
+  "DCA_WITH_THREADED_SOLVER": "ON",
+  "DCA_RNG": "std::mt19937_64 (default)",
+  "DCA_WITH_SINGLE_PRECISION_MC": "OFF (default)"
+ },
+ "build_order": ["cmake_options", "git_version", "modules", "timer", "signals", "git_version", "main_dca", "git_version", "main_analysis"],
+ "production_executables_sha256": {
+  "main_dca": "b686b3a7ecb6e891e14895ac11631cd8d46cc98d687bd0e32b989dbe6d202633",
+  "main_analysis": "c05d6765169dffd94c6ec033a86309be780a66cd4f4408e89fd92a3d067623a6"
+ },
+ "production_build_date": "2026-12-07",
+ "verification_build_of_this_repository": {
+  "date": "2026-12-09",
+  "result": "main_dca, main_analysis and four regression-test executables built from DCA++/ with build_dca.sh --tests",
+  "main_dca_sha256": "a29a4dcf1ab8b6d70ba5d50dd142a7710956b05f92bd8cd27802cfd5f24d7422",
+  "main_dca_size_bytes": 6871112,
+  "note": "Same size as the production executable but not byte-identical (build paths, time stamps and git metadata are embedded). Numerical equivalence of this build with the production executable was not tested."
+ },
+ "runtime": {
+  "ranks": 4,
+  "cpus_per_task": 1,
+  "threads": "OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1",
+  "memory_per_cpu": "3800M"
+ }
+}

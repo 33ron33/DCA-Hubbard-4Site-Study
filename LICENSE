@@ -1,0 +1,57 @@
+Licensing of the contents of this repository
+=============================================
+
+This repository combines the DCA++ software package with original material written for the PHYS 593
+independent study "Nonlocal Correlations in the Hubbard Model: Dynamical Cluster Approximation". Different
+parts are covered by different licenses. The full license texts are in LICENSES/ and DCA++/LICENSE.
+
+  Component                                               License                     Text
+  ------------------------------------------------------  --------------------------  ---------------------------
+  DCA++/ (upstream DCA++ source, revision 1377e599)        BSD 3-Clause (DCA++)        DCA++/LICENSE
+  Third-party code bundled with DCA++                      their own licenses          DCA++/ATTRIBUTIONS.md
+  Local corrections in DCA++/ (see DCA++/MODIFICATIONS.md) BSD 3-Clause (DCA++)        DCA++/LICENSE  [note 1]
+  Companion software: build/, calculations/*.py,           BSD 3-Clause                LICENSES/BSD-3-Clause.txt
+    calculations/tests/, calculations/templates/,
+    plotting/*.py, validation/*.py
+  Scientific material: data/, validation/*.csv,            CC BY 4.0                   LICENSES/CC-BY-4.0.txt
+    calculations/ (calculation records and summaries),
+    figures/, README.md and the other documentation
+    outside DCA++/
+  Report (report/)                                        CC BY 4.0                   LICENSES/CC-BY-4.0.txt
+
+
+1. DCA++
+
+   DCA++ is Copyright (C) ETH Zurich and UT-Battelle, LLC, as stated in DCA++/LICENSE and in the headers of
+   the individual source files, and is distributed under the BSD 3-Clause License in DCA++/LICENSE. Its
+   authors are listed in DCA++/CONTRIBUTORS.md; citation guidelines are in DCA++/CITATION.md. The original
+   copyright notices, author declarations, license text and attribution files are kept unchanged.
+
+   The local corrections (DCA++/LOCAL_MODIFICATIONS.patch) are distributed under the same license and keep the
+   header conventions of DCA++. They are not part of an official DCA++ release and have not been reviewed,
+   accepted or endorsed by the DCA++ developers or copyright holders.
+
+   Note 1: the necessary redistribution permissions and copyright arrangements for the local corrections have
+   been confirmed by the author. The existing DCA++ copyright notices, including those in the new files, are
+   kept unchanged.
+
+2. Companion software
+
+   Copyright (c) 2026 Rohan Nain. Distributed under the BSD 3-Clause License (LICENSES/BSD-3-Clause.txt).
+   This covers the files listed above; it does not cover any file in DCA++/.
+
+3. Scientific material
+
+   Copyright © 2026 Rohan Nain. Licensed under the Creative Commons Attribution 4.0 International License
+   (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code in LICENSES/CC-BY-4.0.txt).
+   This covers the numerical data, the validation tables, the calculation records, the figures (including the
+   schematics, Figures 1, 2, 3 and 5) and the documentation outside DCA++/. The calculation records include
+   output printed by DCA++; the license does not extend to DCA++ itself.
+
+   Please cite the report and this repository (CITATION.cff) when reusing the data or figures.
+
+4. Report
+
+   Copyright © 2026 Rohan Nain. The report (report/PHYS_593_Independent_Study.pdf) is licensed under the
+   Creative Commons Attribution 4.0 International License (CC BY 4.0), to the extent that the author holds the
+   rights. Third-party works cited in the report remain subject to their own rights.

@@ -1,0 +1,144 @@
+{
+ "created_utc": "2026-12-09T23:14:06+00:00",
+ "extraction_script": "plotting/extract_observables.py",
+ "definitions": "plotting/report_data.py",
+ "scripts_sha256": {
+  "plotting/extract_observables.py": "8b12bbcf48a7d6a21f4224f6725936c93a1bf85b2c3df14d95c2c72892a9a6b6",
+  "plotting/report_data.py": "44bdc606185a19894d9d3044505b83cdf414517d0535c499247438936bb027e9"
+ },
+ "calculations": [
+  {
+   "sequence": "4A-UP-01",
+   "U_over_t": 2.0,
+   "sweep": "ascending",
+   "iteration": 2,
+   "stop_reason": "EARLY_CONVERGED",
+   "hdf5_group": "step_1",
+   "hdf5_sha256": "fd886e447225a379581b5b4f77a223c174e6841910ae76f25854bb3408c0d222"
+  },
+  {
+   "sequence": "4A-UP-02",
+   "U_over_t": 3.0,
+   "sweep": "ascending",
+   "iteration": 2,
+   "stop_reason": "EARLY_CONVERGED",
+   "hdf5_group": "step_1",
+   "hdf5_sha256": "153f1b58f4ab37063624a8bd2c41c5f5e619135c78befef00c4f91d132da313b"
+  },
+  {
+   "sequence": "4A-UP-03",
+   "U_over_t": 4.0,
+   "sweep": "ascending",
+   "iteration": 6,
+   "stop_reason": "EARLY_CONVERGED",
+   "hdf5_group": "step_5",
+   "hdf5_sha256": "b78ade948ba85ccd3600dc9072035ec0535d95d88bec8e2bc4558bfa6fd262f3"
+  },
+  {
+   "sequence": "4A-UP-04",
+   "U_over_t": 5.0,
+   "sweep": "ascending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "fb504192381d3824278f58e9a2a825c53ae7e54624547ac117a91d0078659133"
+  },
+  {
+   "sequence": "4A-UP-05",
+   "U_over_t": 6.0,
+   "sweep": "ascending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "c817a795c8ccdd8f5bd750a224c757229bc3b5e110d1fb08785fec24911baf7d"
+  },
+  {
+   "sequence": "4A-UP-06",
+   "U_over_t": 7.0,
+   "sweep": "ascending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "91d312748000e6d984c0f3587ab818c7b294e6014c9e2ba4274a478234325669"
+  },
+  {
+   "sequence": "4A-UP-07",
+   "U_over_t": 8.0,
+   "sweep": "ascending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "46f96597106fcf5302f97e2b467dac190a8e7cfb178bbcffd590aba7b4f52114"
+  },
+  {
+   "sequence": "4A-DOWN-01",
+   "U_over_t": 8.0,
+   "sweep": "descending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "92459049a9385eea64c718d8e676bb533f3c2ef2ef1d2fd0e148472acd4b7f6c"
+  },
+  {
+   "sequence": "4A-DOWN-02",
+   "U_over_t": 7.0,
+   "sweep": "descending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "e0e4eb8a961627ef9fa37f715035b65295e3d1b95bec7d72d779dc3541c86476"
+  },
+  {
+   "sequence": "4A-DOWN-03",
+   "U_over_t": 6.0,
+   "sweep": "descending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "603c0970f6cf29ad12308e4edaf339d737371c2c00e0118c673693b4f97ac426"
+  },
+  {
+   "sequence": "4A-DOWN-04",
+   "U_over_t": 5.0,
+   "sweep": "descending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "639ff88c78bc300569485a74ad8513705d7dd3ca247af831a25fe516c0500dce"
+  },
+  {
+   "sequence": "4A-DOWN-05",
+   "U_over_t": 4.0,
+   "sweep": "descending",
+   "iteration": 15,
+   "stop_reason": "CAP_REACHED",
+   "hdf5_group": "step_14",
+   "hdf5_sha256": "57a607588338f8a1c3a6cc82a6ee230e1bacbfe779db4eda75fa06628f7e5461"
+  },
+  {
+   "sequence": "4A-DOWN-06",
+   "U_over_t": 3.0,
+   "sweep": "descending",
+   "iteration": 3,
+   "stop_reason": "EARLY_CONVERGED",
+   "hdf5_group": "step_2",
+   "hdf5_sha256": "4dce9e41f2f260df17bbc82b8c77f9a3f1f7a54846faadb28106248db7c2b391"
+  },
+  {
+   "sequence": "4A-DOWN-07",
+   "U_over_t": 2.0,
+   "sweep": "descending",
+   "iteration": 2,
+   "stop_reason": "EARLY_CONVERGED",
+   "hdf5_group": "step_1",
+   "hdf5_sha256": "2bf90cf93923ccab5655d8d4a4d440e4597edd85e8ad6d4596db04f7bb45b279"
+  }
+ ],
+ "outputs_sha256": {
+  "cluster_geometry.csv": "30e1bf4875905b9cf3216a1561c59ded990f64dff3241c14b77a4199ac687644",
+  "greens_function_matsubara.csv": "358d843562c4af150c9690c6074bf07080fb53baa640fd06b2ee04a82d248f6a",
+  "greens_function_tau.csv": "dc84fe3b4374b177e32285b9c2742b88d943e7c94de8119af6e45f52254f0616",
+  "observables_vs_U.csv": "92ae0319546cd9816fd55f967051ef5b6dc83e308aacf9aacc36d1a668cdc09d",
+  "self_energy_matsubara.csv": "631de0d7f5ba0e628500d0d9468641a740afe25e6b22a4eb4b35ac1b54724a63"
+ }
+}

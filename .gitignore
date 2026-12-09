@@ -1,0 +1,42 @@
+# Build trees and compiled files
+/build-dca*/
+/build-*/
+*.o
+*.a
+*.so
+*.so.*
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Runs and raw simulation output (keep large HDF5 output out of the repository)
+runs/
+*.hdf5
+*.h5
+!DCA++/test/system-level/dca/initial_sigma.hdf5
+!DCA++/test/integration/statistical_tests/square_lattice/data.ed.hdf5
+!DCA++/test/integration/statistical_tests/square_lattice/verification_covariance_input.hdf5
+slurm-*.out
+slurm-*.err
+!calculations/interaction_*/U*/slurm-*.out
+!calculations/interaction_*/U*/slurm-*.err
+.submission.lock
+
+# Regenerated figures and extraction outputs
+plotting/output/
+
+# Python and local environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors, OS, private configuration
+.vscode/
+!DCA++/.vscode/
+.idea/
+.DS_Store
+*.swp
+.env

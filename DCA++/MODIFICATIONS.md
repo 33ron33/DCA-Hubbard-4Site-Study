@@ -1,8 +1,11 @@
 # Local modifications of DCA++ in this repository
 
-This directory contains the DCA++ source used for all calculations of the study. It is a snapshot of the
-upstream repository with a small set of local changes. It is not an official DCA++ release, and the changes
-below have not been reviewed or accepted by the DCA++ developers.
+This directory contains the DCA++ source used for all calculations of the study. The distributed DCA++ source
+is based on upstream revision 1377e599 and incorporates three local corrections to the MPI jackknife and
+accumulated-sign normalization procedures. These modifications are documented in the accompanying patch and
+validated through the recorded regression tests. This is not an official DCA++ release, and the modifications
+have not been reviewed or accepted by the DCA++ developers. The original DCA++ authorship, copyright notices,
+license and citation information are unchanged.
 
 | | |
 |---|---|
@@ -10,15 +13,15 @@ below have not been reviewed or accepted by the DCA++ developers.
 | Upstream revision | `1377e599f7463f01511d200d6c360767c50a9430` (master, 2026-09-25, merge of pull request #377) |
 | License | BSD 3-Clause, see `LICENSE` (copyright ETH Zurich and UT-Battelle, LLC); attribution in `ATTRIBUTIONS.md`, `CITATION.md`, `CONTRIBUTORS.md` |
 | Local changes | `LOCAL_MODIFICATIONS.patch` (9 files) |
-| Omitted upstream files | 46 HDF5 test baselines, listed with size, sha256 and git blob id in `UPSTREAM_TEST_DATA_OMITTED.tsv` |
+| Omitted upstream files | 46 HDF5 test baselines, listed with size, sha256 and git blob id in `UPSTREAM_TEST_DATA_OMITTED.tsv`; restore with `../build/restore_upstream_test_data.sh` (see `../build/README.md`) |
 
 `git checkout 1377e599`, `git apply LOCAL_MODIFICATIONS.patch` and removal of the files listed in
 `UPSTREAM_TEST_DATA_OMITTED.tsv` reproduce this directory exactly (verified file by file).
 
 ## Corrections used in the study
 
-The study needs correct jackknife error estimates and sign normalization in multi-rank CT-AUX runs (the
-additional fixed-bath calculation uses `JACK_KNIFE` on 4 MPI ranks). Three corrections were made:
+The additional fixed-bath calculations use jackknife error estimation (`JACK_KNIFE`) on 4 MPI ranks. The three
+local corrections concern this multi-rank procedure:
 
 1. **Leave-one-out MPI summation** (`include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp`).
    `leaveOneOutSum` now removes the local rank's contribution, so each rank holds the leave-one-out sum.
@@ -74,4 +77,5 @@ dependency records of that build) are byte-identical to the files in this direct
 | Numerical regression of the production executable against an independently built executable with the same corrections (4A input, 4 ranks, JACK_KNIFE) | compute node, 2026-12-07 | all non-timing HDF5 datasets bitwise equal |
 | Build of this directory with `build/build_dca.sh --tests` | login node, 2026-12-09 | `main_dca`, `main_analysis` and the four test executables built |
 | `serial_collective_sum_test`; `mpi_accumulated_sign_test` on 1 rank (this directory's build) | login node, 2026-12-09 | 6/6 and 6/6 passed |
-| Multi-rank tests of this directory's build | — | not run (needs a compute-node allocation; see `build/run_regression_tests.sh`) |
+| Multi-rank tests of this directory's build | — | not performed (needs a compute-node allocation; see `build/run_regression_tests.sh`) |
+| Numerical QMC validation of this directory's build | — | not performed |

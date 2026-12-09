@@ -1,0 +1,366 @@
+
+********************************************************************************
+**********                        Git Version                         **********
+********************************************************************************
+
+Last commit:
+commit 2097f751efa88a668a04096c2605f593b5d88b39
+Author: Rohan Nain <<redacted-email>>
+Date:   Mon Dec 7 12:25:06 2026 -0500
+
+    Fixing accumulated sign normalization
+
+Working tree:
+ M include/dca/parallel/mpi_concurrency/mpi_collective_sum.hpp
+ M include/dca/phys/dca_step/cluster_solver/ctaux/ctaux_cluster_solver.hpp
+ M test/unit/parallel/mpi_concurrency/CMakeLists.txt
+ M test/unit/parallel/mpi_concurrency/mpi_collective_sum_test.cpp
+?? include/dca/phys/dca_step/cluster_solver/ctaux/full_accumulated_sign.hpp
+?? test/unit/parallel/mpi_concurrency/mpi_accumulated_sign_test.cpp
+?? test/unit/parallel/mpi_concurrency/mpi_jackknife_test.cpp
+
+
+********************************************************************************
+**********                          Modules                           **********
+********************************************************************************
+
+Currently Loaded Modulefiles:
+ 1) gcc/13.4.0            3) cmake/3.30.5-gcc    5) openblas/0.3.12  
+ 2) openmpi/4.1.8-gcc13   4) fftw/3.3.11-gcc13  
+
+
+********************************************************************************
+**********                       CMake Options                        **********
+********************************************************************************
+
+DCA_WITH_CUDA = OFF
+
+DCA_WITH_MPI = ON
+DCA_WITH_THREADED_SOLVER = ON
+
+DCA_CLUSTER_SOLVER = CT-AUX
+DCA_LATTICE = square
+DCA_POINT_GROUP = D4
+DCA_MODEL = tight-binding
+DCA_RNG = std::mt19937_64
+DCA_PROFILER = None
+DCA_WITH_AUTOTUNING = OFF
+DCA_WITH_GNUPLOT = OFF
+DCA_WITH_SINGLE_PRECISION_MC = OFF
+DCA_WITH_SINGLE_PRECISION_TP_MEASUREMENTS = OFF
+DCA_WITH_MEMORY_SAVINGS = OFF
+DCA_WITH_MANAGED_MEMORY = OFF
+
+DCA_WITH_QMC_BIT = OFF
+
+
+********************************************************************************
+**********                     DCA(+) Calculation                     **********
+********************************************************************************
+
+Start time : 08-12-2026 07:19:25
+
+MPI-world set up: 4 processes.
+
+Input read and broadcast.
+Model updated.
+0
+0
+	 name        : CLUSTER MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : CLUSTER REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 4
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	4.000000e+00
+
+	 basis : 
+			3.141593e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	3.141593e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	2.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	2.000000e+00	
+
+	 inverse-basis : 
+			3.183099e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	3.183099e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	5.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	5.000000e-01	
+
+
+	0	|	0.000000e+00	0.000000e+00		0.000000e+00	0.000000e+00	
+	1	|	0.000000e+00	3.141593e+00		0.000000e+00	1.000000e+00	
+	2	|	3.141593e+00	0.000000e+00		1.000000e+00	0.000000e+00	
+	3	|	3.141593e+00	3.141593e+00		1.000000e+00	1.000000e+00	
+
+
+	MOMENTUM_SPACE k-space symmetries : 
+
+	0, 0	|		0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0
+	1, 0	|		1, 0	2, 0	1, 0	2, 0	2, 0	1, 0	2, 0	1, 0
+	2, 0	|		2, 0	1, 0	2, 0	1, 0	1, 0	2, 0	1, 0	2, 0
+	3, 0	|		3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0
+
+
+
+	REAL_SPACE symmetries : 
+
+	0, 0	|		0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0	0, 0
+	1, 0	|		1, 0	2, 0	1, 0	2, 0	2, 0	1, 0	2, 0	1, 0
+	2, 0	|		2, 0	1, 0	2, 0	1, 0	1, 0	2, 0	1, 0	2, 0
+	3, 0	|		3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0	3, 0
+
+	 name        : LATTICE_SP MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_SP REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 64
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	6.400000e+01
+
+	 basis : 
+			7.853982e-01	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	7.853982e-01	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	8.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	8.000000e+00	
+
+	 inverse-basis : 
+			1.273240e+00	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.273240e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.250000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.250000e-01	
+
+
+	 name        : LATTICE_Q MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_Q REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 1
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	1.000000e+00
+
+	 basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e+00	
+
+
+	 name        : LATTICE_Q_FINE MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_Q_FINE REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 100
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	1.000000e+02
+
+	 basis : 
+			6.283185e-01	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e-01	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	1.000000e+01	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	1.000000e+01	
+
+	 inverse-basis : 
+			1.591549e+00	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	1.591549e+00	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	1.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	1.000000e-01	
+
+
+	 name        : LATTICE_TP MOMENTUM_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+	 name (dual) : LATTICE_TP REAL_SPACE BRILLOUIN_ZONE (DIMENSION : 2)
+
+	 size        : 4
+
+			MOMENTUM_SPACE			|	REAL_SPACE
+	 origin-index : 0				|	0
+	 volume       : 3.947842e+01			|	4.000000e+00
+
+	 basis : 
+			3.141593e+00	0.000000e+00	|	1.000000e+00	0.000000e+00	
+			-0.000000e+00	3.141593e+00	|	0.000000e+00	1.000000e+00	
+
+	 super-basis : 
+			6.283185e+00	0.000000e+00	|	2.000000e+00	0.000000e+00	
+			-0.000000e+00	6.283185e+00	|	0.000000e+00	2.000000e+00	
+
+	 inverse-basis : 
+			3.183099e-01	0.000000e+00	|	1.000000e+00	-0.000000e+00	
+			0.000000e+00	3.183099e-01	|	0.000000e+00	1.000000e+00	
+
+	 inverse-super-basis : 
+			1.591549e-01	0.000000e+00	|	5.000000e-01	-0.000000e+00	
+			0.000000e+00	1.591549e-01	|	0.000000e+00	5.000000e-01	
+
+
+Domains updated.
+H_0 and H_int initialization start:    08-12-2026 07:19:25
+H_0 and H_int initialization end:      08-12-2026 07:19:25
+H_0 and H_int initialization duration: 5.422500e-05 s
+
+G_0 initialization start:    08-12-2026 07:19:25
+G_0 initialization end:      08-12-2026 07:19:25
+G_0 initialization duration: 1.295400e-05 s
+
+dca_data initialized.
+
+
+	interpolation_sp is created 08-12-2026 07:19:25
+
+	 CT-AUX Integrator is born 
+
+
+
+	DcaLoop has started 	08-12-2026 07:19:26
+
+reading Sigma File
+
+
+	opening file : <production-root>/interaction_down/U6_b25_n1/stage_A/attempt_01/results/dca_sp.hdf5
+15 steps found.
+chemical-potential from Sigma file: 0.000000e+00
+
+	start reading function : Self_Energy
+		 lattice-mapping 08-12-2026 07:19:26dca_loop initialized.
+
+		 coarsegrain-Selfenergy 08-12-2026 07:19:26
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-1.815222e+00	-6.254682e-02	-1.815222e+00	-6.254682e-02
+0.000000e+00	3.141593e+00	1.114924e-10	-2.663279e+01	1.114924e-10	-2.663279e+01
+3.141593e+00	0.000000e+00	1.114924e-10	-2.663279e+01	1.114924e-10	-2.663279e+01
+3.141593e+00	3.141593e+00	1.815222e+00	-6.254682e-02	1.815222e+00	-6.254682e-02
+
+
+
+		 coarsegrain-Greens-function 08-12-2026 07:19:26
+		 cluster-exclusion-step 08-12-2026 07:19:28
+
+	 CT-AUX Integrator has initialized (DCA-iteration : 0)
+
+Threaded QMC integration has started: 08-12-2026 07:19:28
+
+	 thread-id : 0  -->   (walker and accumulator)
+
+
+		CT-AUX walker test
+
+
+		 warm-up starts
+
+			             0 % completed	     <k> = 16	       N = 16	08-12-2026 07:19:28
+			            10 % completed	     <k> = 258	       N = 258	08-12-2026 07:19:46
+			            20 % completed	     <k> = 244	       N = 244	08-12-2026 07:20:05
+			            30 % completed	     <k> = 279	       N = 279	08-12-2026 07:20:23
+			            40 % completed	     <k> = 290	       N = 290	08-12-2026 07:20:41
+			            50 % completed	     <k> = 245	       N = 245	08-12-2026 07:20:59
+			            60 % completed	     <k> = 247	       N = 247	08-12-2026 07:21:17
+			            70 % completed	     <k> = 243	       N = 243	08-12-2026 07:21:35
+			            80 % completed	     <k> = 273	       N = 273	08-12-2026 07:21:54
+			            90 % completed	     <k> = 272	       N = 272	08-12-2026 07:22:12
+
+		 warm-up ends
+
+			             0 % completed	     <k> = 277	       N = 277	08-12-2026 07:22:30
+			            10 % completed	     <k> = 249	       N = 249	08-12-2026 07:23:18
+			            20 % completed	     <k> = 257	       N = 257	08-12-2026 07:24:06
+			            30 % completed	     <k> = 267	       N = 267	08-12-2026 07:24:55
+			            40 % completed	     <k> = 250	       N = 250	08-12-2026 07:25:44
+			            50 % completed	     <k> = 269	       N = 269	08-12-2026 07:26:32
+			            60 % completed	     <k> = 244	       N = 244	08-12-2026 07:27:21
+			            70 % completed	     <k> = 301	       N = 301	08-12-2026 07:28:09
+			            80 % completed	     <k> = 263	       N = 263	08-12-2026 07:28:58
+			            90 % completed	     <k> = 266	       N = 266	08-12-2026 07:29:45
+Summing to accumulator ---> Done
+
+		 QMCI ends
+
+
+Walker: process ID = 0, thread ID = 0
+-------------------------------------------
+estimate for sweep size: 259.025
+average number of delayed spins: 22.8929
+# creations / # annihilations: 1.00029
+
+Threaded on-node integration has ended: 08-12-2026 07:30:32
+
+Total number of measurements: 100000
+QMC-time	6.643305e+02
+accumulator finalized!
+start Monte Carlo integration finalize.
+Computing Error Bars.
+
+		 Collect measurements 	08-12-2026 07:30:33
+
+			 QMC-local-time : 6.643305e+02 [sec]
+			 QMC-total-time : 2.605119e+03 [sec]
+			 Gflop   : 2.617056e+04 [Gf]
+			 Gflop/s   : 3.939388e+01 [Gf/s]
+			 sign     : 1.000000e+00 
+
+		 symmetrize measurements has started 	08-12-2026 07:30:33
+
+
+		 |Sigma_QMC - Sigma_cg|_infty ~ 4.195767e+00
+		 |Sigma_QMC - Sigma_cg|_2 ~ 2.098000e+00
+
+
+
+	 CT-AUX Integrator has finalized 
+
+Writing Configurations.
+Writing actual run info
+Writing autocorrelation data
+Autocorrelation incompatible with complex G0 and GPUMonte Carlo integration finalized.
+
+		 lattice-mapping 08-12-2026 07:30:33
+
+			 total-density : 1.000000e+00	 (time : 08-12-2026 07:30:35)
+
+
+		 coarsegrain-Selfenergy 08-12-2026 07:30:35
+
+        K-vectors             || Re[Sigma_QMC]   Im[Sigma_QMC]   Re[Sigma_cg]    Im[Sigma_cg] 
+----------------------------------------------------------------------------------------------
+0.000000e+00	0.000000e+00	-1.777813e+00	-8.634106e-02	-1.777813e+00	-8.634106e-02
+0.000000e+00	3.141593e+00	1.707508e-09	-2.243702e+01	1.707508e-09	-2.243702e+01
+3.141593e+00	0.000000e+00	1.707508e-09	-2.243702e+01	1.707508e-09	-2.243702e+01
+3.141593e+00	3.141593e+00	1.777813e+00	-8.634106e-02	1.777813e+00	-8.634106e-02
+
+
+final output written to file: dca_sp.hdf5
+
+Finish time: 08-12-2026 07:30:35
+
+0
+0
+0
+0
+0
+0

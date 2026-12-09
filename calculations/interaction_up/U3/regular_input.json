@@ -1,0 +1,90 @@
+{
+  "output": {
+    "directory": "<production-root>/interaction_up/U3_b25_n1/stage_A/attempt_01/results/",
+    "output-format": "HDF5",
+    "filename-dca": "dca_sp.hdf5",
+    "dump-every-iteration": true,
+    "dump-lattice-self-energy": true,
+    "dump-cluster-Greens-functions": true
+  },
+  "physics": {
+    "beta": 25.0,
+    "density": 1.0,
+    "chemical-potential": 0.0,
+    "adjust-chemical-potential": false
+  },
+  "single-band-Hubbard-model": {
+    "t": 1.0,
+    "U": 3.0
+  },
+  "DCA": {
+    "initial-self-energy": "<production-root>/interaction_up/U2_b25_n1/stage_B/attempt_02/results/dca_sp.hdf5",
+    "iterations": 15,
+    "accuracy": 0.005,
+    "self-energy-mixing-factor": 1.0,
+    "interacting-orbitals": [
+      0
+    ],
+    "coarse-graining": {
+      "k-mesh-recursion": 6,
+      "periods": 0,
+      "quadrature-rule": 1,
+      "threads": 1,
+      "tail-frequencies": 0
+    }
+  },
+  "domains": {
+    "real-space-grids": {
+      "cluster": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "sp-host": [
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    "imaginary-time": {
+      "sp-time-intervals": 1024,
+      "time-intervals-for-time-measurements": 32
+    },
+    "imaginary-frequency": {
+      "sp-fermionic-frequencies": 1024
+    }
+  },
+  "Monte-Carlo-integration": {
+    "seed": 1184316342,
+    "warm-up-sweeps": 20000,
+    "sweeps-per-measurement": 1.0,
+    "measurements": 100000,
+    "store-configuration": false,
+    "threaded-solver": {
+      "walkers": 1,
+      "accumulators": 1,
+      "shared-walk-and-accumulation-thread": true,
+      "fix-meas-per-walker": true,
+      "g4-distribution": "NONE"
+    },
+    "error-computation-type": "NONE"
+  },
+  "CT-AUX": {
+    "expansion-parameter-K": 1.0,
+    "initial-configuration-size": 16,
+    "initial-matrix-size": 128,
+    "max-submatrix-size": 32,
+    "neglect-Bennett-updates": false,
+    "additional-time-measurements": false
+  }
+}

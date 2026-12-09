@@ -1,0 +1,7 @@
+# Versions used to produce the report figures (Python 3.10). Other recent versions should work; the
+# regenerated figures were checked byte-for-byte only with these.
+numpy==1.26.4
+matplotlib==3.6.3
+# Only for workflow B (reading DCA++ HDF5 output):
+h5py==3.13.0
+# External: a LaTeX installation with dvipng for text.usetex (TeX Live 2020 was used).
