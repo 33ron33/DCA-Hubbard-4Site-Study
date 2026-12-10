@@ -82,6 +82,9 @@ of the ascending U/t = 2 job failed before DCA++ started (memory request above t
 the point was rerun as attempt 2, and the remaining points of both sweeps were resubmitted. Only the accepted
 runs are included.
 
+The production runs took from 2 minutes (U/t = 2) to 5 hours (U/t = 8) per point on 4 cores, about 106
+core-hours for both sweeps.
+
 The HDF5 output files (about 1.3 GB) are kept in the authors' private research archive; their sha256 checksums
 are in `calculation_summary.csv` and `run_summary.json`. The numerical data used in the report are in `../data/`.
 

@@ -63,3 +63,39 @@ The high-frequency coefficient depends on the fit window. Below ωₙ ≈ 30 t t
 ωₙ ≈ 60 t the noise of R_K grows ∝ ωₙ/U², most strongly at weak coupling. The spread over windows (a few
 percent) is a more realistic uncertainty than the descriptive fit errors in `high_frequency_fits.csv`, and none
 of these numbers is a statistical confidence interval. The leading coefficient is K independent within ≈ 1 %.
+
+## Numerical limitations
+
+- **Finite cluster, single temperature.** Four momenta cannot distinguish the nodal point (π/2, π/2) from the
+  antinodal region, so momentum-selective (pseudogap) physics seen in larger clusters is not accessible. All
+  results are at βt = 25 with a U grid of 1t; no thermodynamic critical interaction strength is determined.
+- **Spectral-weight indicator.** W_K probes a window of a few T around the Fermi level; it is not the
+  real-frequency spectral function (no analytic continuation was done).
+- **Convergence.** Nine calculations reached the maximum of 15 regular DCA iterations without satisfying the
+  native absolute convergence criterion: both sweeps at U/t ≥ 5 and the descending sweep at U/t = 4. The
+  strong-coupling calculations generally exhibit late-iteration stabilization, although residual sampling and
+  self-consistency uncertainties remain. The descending U/t = 4 calculation, close to the change of the X sector,
+  still drifts systematically in its final iterations (mean δ over the last five iterations 12 %;
+  Im Σ_c(X₁, iω₀) 19 % from its last-five-iteration mean). None of these nine calculations is claimed to be
+  statistically converged.
+- **Statistical uncertainty.** No error bars are shown in the figures. The additional fixed-bath calculations
+  provide statistical estimates for validation; the plotted observables come from the final regular iteration.
+- **Reproducibility.** A rebuilt executable or a different machine is expected to give statistically
+  equivalent, not bitwise identical, Monte Carlo results.
+
+## Verification of this repository
+
+| Check | Status |
+|---|---|
+| Source equivalence | the 511 source files compiled into the production executable are byte-identical to those in `../DCA++/` |
+| Historical regression tests (production executable) | 42/42 passed |
+| Independent compilation from this repository | successful |
+| New build: serial tests | 6/6 passed |
+| New build: one-rank accumulated-sign tests | 6/6 passed |
+| New build: multi-rank regression tests | not performed |
+| New build: independent numerical QMC validation | not performed |
+| Runner tests (`../calculations/tests/`) | 27/27 passed; the 28 published inputs and seeds are regenerated |
+| Independent numerical figure reproduction (Figures 4, 6–11, S1, S2) | 9/9 passed: PNG files byte-identical, PDF files identical except for the creation date |
+| Upstream test-data restoration | 46/46 files verified by sha256 |
+
+The newly compiled executable is not bitwise identical to the production executable (`../build/README.md`).

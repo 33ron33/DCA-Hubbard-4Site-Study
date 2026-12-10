@@ -36,4 +36,4 @@ procedure in detail. Where the report's wording is more concise, the records giv
 - **Momentum differentiation.** D_Σ, mentioned in the conclusions of the report, is defined and shown in
   supplementary Figure S2 (`../figures/supplementary/FigS2_Momentum_Differentiation.pdf`).
 
-See also Section 14 of `../README.md`.
+See also the numerical limitations in `../validation/README.md`.
