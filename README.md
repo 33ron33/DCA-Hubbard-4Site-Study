@@ -2,25 +2,24 @@
 
 ## 1. Project Overview
 
-This repository accompanies the PHYS 593 Independent Study of **Rohan Nain** (Department of Physics and
-Astronomy, University of Tennessee, Knoxville; supervisor: Prof. Steven Johnston). The study investigates
-nonlocal electronic correlations in the half-filled two-dimensional Hubbard model using the four-site dynamical
-cluster approximation (DCA), with the continuous-time auxiliary-field (CT-AUX) quantum Monte Carlo solver of
-DCA++ [7]. The interaction strength is swept upward and downward over U/t = 2–8 at βt = 25, and the
-momentum-resolved self-energy and Green's function, the low-energy spectral weight, a quasiparticle-weight
-estimate, the momentum differentiation, the momentum occupations and the double occupancy are analysed.
+This repository presents a numerical investigation of nonlocal electronic correlations in the half-filled
+two-dimensional Hubbard model using the four-site dynamical cluster approximation (DCA) and the continuous-time
+auxiliary-field (CT-AUX) quantum Monte Carlo solver.
+
+The calculations were performed using a modified version of DCA++ [7], with ascending and descending
+interaction-strength sweeps over U/t = 2–8 at βt = 25. The momentum-resolved self-energy, Green's function,
+low-energy spectral weight, quasiparticle-weight estimate, momentum differentiation, momentum occupations and
+double occupancy are investigated.
 
 **Report:** [`report/PHYS_593_Independent_Study.pdf`](report/PHYS_593_Independent_Study.pdf)
 
-The repository contains the DCA++ implementation used, the computational scripts, the records of all 14
-production calculations, the numerical datasets and the figures. Documentation:
-[build](build/README.md) · [calculations](calculations/README.md) · [plotting](plotting/README.md) ·
-[data](data/README.md) · [validation](validation/README.md) · [figures](figures/README.md) ·
-[DCA++ modifications](DCA++/MODIFICATIONS.md).
+Documentation: [build](build/README.md) · [calculations](calculations/README.md) ·
+[plotting](plotting/README.md) · [data](data/README.md) · [validation](validation/README.md) ·
+[figures](figures/README.md).
 
-I thank Prof. Steven Johnston for his guidance throughout this independent study. Computational resources were
-provided by the University of Tennessee's ISAAC high-performance computing infrastructure. DCA++ was developed
-at ETH Zurich and Oak Ridge National Laboratory.
+Computational resources were provided by the University of Tennessee's ISAAC high-performance computing
+infrastructure. DCA++ was developed by its original authors (see [`DCA++/CONTRIBUTORS.md`](DCA++/CONTRIBUTORS.md)
+and [7]); this repository uses a modified version of their implementation.
 
 ## 2. References
 
@@ -38,11 +37,18 @@ at ETH Zurich and Oak Ridge National Laboratory.
 
 ## 3. License and Citation
 
-DCA++ ([github.com/CompFUSE/DCA](https://github.com/CompFUSE/DCA)) is distributed under its BSD 3-Clause
-License ([`DCA++/LICENSE`](DCA++/LICENSE)), with its original authorship and the copyright notices of ETH Zurich
-and UT-Battelle, LLC; bundled third-party code keeps its own licenses. The local corrections are distributed
-under the same license and are not part of an official DCA++ release. The companion software is licensed under
-the BSD 3-Clause License, and the data, figures, documentation and report under CC BY 4.0, Copyright © 2026
-Rohan Nain. Details are in [`LICENSE`](LICENSE).
+This repository uses a modified version of [DCA++](https://github.com/CompFUSE/DCA). The original DCA++
+implementation is distributed under the BSD 3-Clause License, with its original authorship, copyright notices
+of ETH Zurich and UT-Battelle, LLC, and third-party licenses preserved.
 
-If you use this repository, please cite it ([`CITATION.cff`](CITATION.cff)) and the DCA++ paper [7].
+The modifications and companion software are distributed under the BSD 3-Clause License. The original
+scientific data, figures, documentation and report are licensed under CC BY 4.0. See [`LICENSE`](LICENSE) for
+the complete licensing information.
+
+Following the original DCA++ citation guidelines, if the DCA++ code contributes to your research, please cite:
+
+U. R. Hähner, G. Alvarez, T. A. Maier, R. Solcà, P. Staar, M. S. Summers, and T. C. Schulthess, DCA++: A
+software framework to solve correlated electron problems with modern quantum cluster methods, Computer Physics
+Communications 246, 106709 (2020).
+
+https://doi.org/10.1016/j.cpc.2019.01.006
